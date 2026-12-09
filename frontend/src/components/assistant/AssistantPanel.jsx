@@ -3,7 +3,9 @@ import './AssistantPanel.css'
 
 export default function AssistantPanel({ messages, input, setInput, onSend, onListen, listening, speaking, onSpeak }) {
   const bottomRef = useRef(null)
-  useEffect(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }), [messages])
+  useEffect(() => {
+  bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+}, [messages]);
 
   return <section className="assistant-panel">
     <div className="assistant-panel-top"><div className="online-dot" /><span>AI ASSISTANT</span><span className="secure-label">● Private workspace</span></div>

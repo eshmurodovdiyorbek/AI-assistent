@@ -8,7 +8,7 @@ const initialMessages = [
   {
     id: 1,
     role: 'assistant',
-    text: "Hello, Diyorbek! I'm your personal AI assistant. You can type a message or use the microphone to talk with me.",
+    text: "Hello, I'm your personal AI assistant from building Diyorbek developer. You can type a message or use the microphone to talk with me.",
     time: 'Just now',
   },
 ]
