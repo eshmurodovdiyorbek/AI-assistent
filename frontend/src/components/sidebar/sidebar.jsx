@@ -1,64 +1,31 @@
+import SidebarItem from './SidebarItem'
+import './Sidebar.css'
 
-import { useState } from "react";
-import SidebarItem from "./SidebarItem";
-import "./Sidebar.css";
+const items = [
+  { label: 'Chat', icon: '◉' },
+  { label: 'Dashboard', icon: '▦' },
+  { label: 'Tasks', icon: '✓' },
+  { label: 'Calendar', icon: '▣' },
+  { label: 'Notes', icon: '▤' },
+  { label: 'Integrations', icon: '⌘' },
+]
 
-function Sidebar() {
-  const [activeItem, setActiveItem] = useState("Chat");
-
-  const menuItems = [
-    { icon: "💬", label: "Chat" },
-    { icon: "📊", label: "Dashboard" },
-    { icon: "✓", label: "Tasks" },
-    { icon: "📅", label: "Calendar" },
-    { icon: "📝", label: "Notes" },
-    { icon: "🔗", label: "Integrations" },
-  ];
-
+export default function Sidebar({ activePage = 'Chat', onNavigate = () => {} }) {
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
-        <div className="brand-icon">✦</div>
-        <div>
-          <h2>Diyorbek AI</h2>
-          <span>Personal Assistant</span>
-        </div>
+        <div className="brand-mark">✦</div>
+        <div><strong>Diyorbek AI</strong><span>Personal Assistant</span></div>
       </div>
-
-      <div className="sidebar-section">
-        <p className="sidebar-heading">MENU</p>
-
-        <nav className="sidebar-navigation">
-          {menuItems.map((item) => (
-            <SidebarItem
-              key={item.label}
-              icon={item.icon}
-              label={item.label}
-              active={activeItem === item.label}
-              onClick={() => setActiveItem(item.label)}
-            />
-          ))}
-        </nav>
-      </div>
-
+      <div className="sidebar-label">MENU</div>
+      <nav className="sidebar-nav" aria-label="Main navigation">
+        {items.map(item => <SidebarItem key={item.label} icon={item.icon} label={item.label} active={activePage === item.label} onClick={() => onNavigate(item.label)} />)}
+      </nav>
       <div className="sidebar-bottom">
-        <SidebarItem
-          icon="⚙️"
-          label="Settings"
-          active={activeItem === "Settings"}
-          onClick={() => setActiveItem("Settings")}
-        />
-
-        <div className="sidebar-profile">
-          <div className="profile-avatar">D</div>
-          <div className="profile-info">
-            <strong>Diyorbek</strong>
-            <span>Personal Account</span>
-          </div>
-        </div>
+        <SidebarItem icon="⚙" label="Settings" active={activePage === 'Settings'} onClick={() => onNavigate('Settings')} />
+        <div className="sidebar-account"><div className="account-avatar">D</div><div><strong>Diyorbek</strong><span>Personal Account</span></div><span className="account-dots">···</span></div>
       </div>
+      <div className="sidebar-footnote">PERSONAL AI WORKSPACE</div>
     </aside>
-  );
+  )
 }
-
-export default Sidebar;
