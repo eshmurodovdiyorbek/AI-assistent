@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react'
 import './AssistantPanel.css'
 
-function RobotFace({ listening, thinking, speaking }) {
+function RobotAvatar({ listening, thinking, speaking }) {
   const state = listening
     ? 'listening'
     : thinking
@@ -13,68 +13,63 @@ function RobotFace({ listening, thinking, speaking }) {
 
   return (
     <div
-      className={`robot-face-stage robot-${state}`}
+      className={`robot-stage robot-${state}`}
       aria-label={`Diyorbek AI robot: ${state}`}
     >
-      <div className="face-aura" />
-      <div className="face-ring face-ring-one" />
-      <div className="face-ring face-ring-two" />
+      <div className="robot-aura" />
+      <div className="robot-halo">
+        <span className="halo-light" />
+      </div>
 
-      <div className="robot-head">
-        <div className="head-top-light" />
+      <div className="robot-avatar">
+        {/* Robot bosh qismi */}
+        <div className="robot-head">
+          <div className="robot-head-highlight" />
 
-        <div className="head-side head-side-left">
-          <span />
-          <i />
-        </div>
+          <div className="robot-ear robot-ear-left">
+            <span />
+          </div>
 
-        <div className="head-side head-side-right">
-          <span />
-          <i />
-        </div>
-
-        <div className="head-shell">
-          <div className="head-shell-highlight" />
+          <div className="robot-ear robot-ear-right">
+            <span />
+          </div>
 
           <div className="robot-visor">
-            <div className="visor-reflection" />
-
-            <div className="robot-eyes">
-              <div className="robot-eye left-eye">
-                <span />
-              </div>
-              <div className="robot-eye right-eye">
-                <span />
-              </div>
+            <div className="robot-eye robot-eye-left">
+              <span />
             </div>
 
-            <div className="robot-nose-light" />
+            <div className="robot-eye robot-eye-right">
+              <span />
+            </div>
 
             <div className="robot-mouth">
               <span />
             </div>
           </div>
+        </div>
 
-          <div className="jaw-section">
-            <div className="jaw-line" />
-            <div className="jaw-light" />
+        {/* Bo'yin */}
+        <div className="robot-neck">
+          <span />
+        </div>
+
+        {/* Yelka va ko'krak */}
+        <div className="robot-upper-body">
+          <div className="robot-shoulder robot-shoulder-left" />
+          <div className="robot-shoulder robot-shoulder-right" />
+
+          <div className="robot-chest">
+            <div className="robot-chest-inner">
+              <div className="robot-core">
+                <span>✧</span>
+              </div>
+            </div>
           </div>
         </div>
-
-        <div className="neck-base">
-          <span />
-          <span />
-          <span />
-        </div>
       </div>
 
-      <div className="face-energy">
-        <span />
-        <span />
-        <span />
-        <span />
-      </div>
-
+      {/* Robot holati */}
       <div className="robot-state-label">
         <span className="state-pulse" />
         {listening
@@ -86,14 +81,15 @@ function RobotFace({ listening, thinking, speaking }) {
               : 'READY TO ASSIST'}
       </div>
 
+      {/* Ovoz animatsiyasi */}
       {speaking && (
-        <div className="face-sound-wave" aria-hidden="true">
-          {Array.from({ length: 21 }, (_, index) => (
+        <div className="robot-sound-wave" aria-hidden="true">
+          {Array.from({ length: 19 }, (_, index) => (
             <i
               key={index}
               style={{
-                '--bar-height': `${9 + ((index * 13) % 25)}px`,
-                '--bar-delay': `${index * 35}ms`,
+                '--bar-height': `${9 + ((index * 17) % 25)}px`,
+                '--bar-delay': `${index * 40}ms`,
               }}
             />
           ))}
@@ -123,78 +119,140 @@ export default function AssistantPanel({
     })
   }, [messages, thinking])
 
+  const handlePrompt = (text) => {
+    onSend(text)
+  }
+
   return (
     <section className="assistant-panel">
+
+      {/* Yuqori panel */}
       <div className="assistant-panel-top">
         <div className="online-dot" />
         <span>DIYORBEK AI · LIVE ASSISTANT</span>
         <span className="secure-label">● Private workspace</span>
       </div>
 
+      {/* Asosiy robot interfeysi */}
       <div className="assistant-hero">
-        <div className="hero-eyebrow">
-          YOUR PERSONAL AI COMPANION
+
+        <div className="hero-greeting">
+          Hello, <span>I`m Diyorbek<br />AI agent</span> 👋
         </div>
 
-        <h2>
-          How can I help you <span>today?</span>
-        </h2>
+        <h2>How can I help you today?</h2>
 
-        <p>
-          Talk naturally. I'm here to listen, think and help.
-        </p>
+        <div className="robot-presentation">
 
-        <RobotFace
-          listening={listening}
-          thinking={thinking}
-          speaking={speaking}
-        />
+          {/* Chap yuqoridagi prompt */}
+          <button
+            type="button"
+            className="robot-prompt prompt-left-top"
+            onClick={() =>
+              handlePrompt('Create a content plan for this month')
+            }
+          >
+            Create a content plan for this month
+          </button>
 
+          {/* O'ng yuqoridagi prompt */}
+          <button
+            type="button"
+            className="robot-prompt prompt-right-top"
+            onClick={() =>
+              handlePrompt("What's the weather like tomorrow?")
+            }
+          >
+            What's the weather like tomorrow?
+          </button>
+
+          {/* Chap pastdagi prompt */}
+          <button
+            type="button"
+            className="robot-prompt prompt-left-bottom"
+            onClick={() =>
+              handlePrompt('Summarize this PDF document')
+            }
+          >
+            Summarize this PDF document
+          </button>
+
+          {/* O'ng pastdagi prompt */}
+          <button
+            type="button"
+            className="robot-prompt prompt-right-bottom"
+            onClick={() =>
+              handlePrompt('Help me write an email to my team')
+            }
+          >
+            Help me write an email to my team
+          </button>
+
+          <RobotAvatar
+            listening={listening}
+            thinking={thinking}
+            speaking={speaking}
+          />
+
+        </div>
+
+        {/* Tezkor amallar */}
         <div className="quick-prompts">
           <button
             type="button"
-            onClick={() => onSend('Help me plan my day')}
+            onClick={() => handlePrompt('Help me plan my day')}
           >
             ✦ Plan my day
           </button>
 
           <button
             type="button"
-            onClick={() => onSend('Give me a productivity tip')}
+            onClick={() =>
+              handlePrompt('Give me a productivity tip')
+            }
           >
             ⌁ Productivity tip
           </button>
 
           <button
             type="button"
-            onClick={() => onSend('What can you help me with?')}
+            onClick={() =>
+              handlePrompt('What can you help me with?')
+            }
           >
-            ＋ What can you do?
+            + What can you do?
           </button>
         </div>
+
       </div>
 
+      {/* Suhbatlar tarixi */}
       <div className="conversation-drawer">
+
         <div className="conversation-heading">
           <span>CONVERSATION</span>
           <span>{messages.length} messages</span>
         </div>
 
         <div className="conversation">
+
           {messages.map((message) => (
             <article
               className={`message-row ${message.role}`}
               key={message.id}
             >
+
               {message.role === 'assistant' && (
                 <div className="message-avatar">✦</div>
               )}
 
               <div className="message-content">
+
                 <div className="message-meta">
                   {message.role === 'assistant'
                     ? 'Diyorbek AI'
                     : 'You'}
+
                   <span>{message.time}</span>
                 </div>
 
@@ -212,11 +270,13 @@ export default function AssistantPanel({
                     ▶ Listen
                   </button>
                 )}
+
               </div>
 
               {message.role === 'user' && (
                 <div className="user-message-avatar">D</div>
               )}
+
             </article>
           ))}
 
@@ -230,10 +290,13 @@ export default function AssistantPanel({
           )}
 
           <div ref={bottomRef} />
+
         </div>
       </div>
 
+      {/* Pastki ovozli va matnli boshqaruv */}
       <div className="assistant-bottom">
+
         <div
           className={`voice-status ${
             listening ? 'is-listening' : ''
@@ -241,6 +304,7 @@ export default function AssistantPanel({
             thinking ? 'is-thinking' : ''
           }`}
         >
+
           <span className="voice-orb">
             {listening
               ? '◉'
@@ -278,15 +342,21 @@ export default function AssistantPanel({
                   ? 'SPEAKING'
                   : 'READY'}
           </span>
+
         </div>
 
+        {/* Matn kiritish */}
         <form
           className="composer"
           onSubmit={(event) => {
             event.preventDefault()
-            onSend(input)
+
+            if (input.trim()) {
+              onSend(input)
+            }
           }}
         >
+
           <input
             value={input}
             onChange={(event) => setInput(event.target.value)}
@@ -314,12 +384,15 @@ export default function AssistantPanel({
           >
             ➤
           </button>
+
         </form>
 
         <div className="composer-hint">
           Frontend preview · AI backend will be connected in the next stage
         </div>
+
       </div>
+
     </section>
   )
 }

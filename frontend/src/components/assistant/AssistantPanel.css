@@ -1,4 +1,8 @@
 
+/* =========================================
+   MAIN PANEL
+========================================= */
+
 .assistant-panel {
   min-width: 0;
   min-height: 650px;
@@ -8,9 +12,11 @@
   border: 1px solid #1d2c46;
   border-radius: 18px;
   background:
-    radial-gradient(ellipse at 50% 30%, #17365b 0%, transparent 52%),
+    radial-gradient(ellipse at 50% 32%, #102b50 0%, transparent 55%),
     linear-gradient(145deg, #0d1728, #081321);
 }
+
+/* TOP BAR */
 
 .assistant-panel-top {
   height: 48px;
@@ -42,49 +48,47 @@
   letter-spacing: 0;
 }
 
-/* HERO */
+/* =========================================
+   HERO SECTION
+========================================= */
 
 .assistant-hero {
   position: relative;
-  min-height: 560px;
+  min-height: 570px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 27px 18px 17px;
+  padding: 25px 18px 17px;
   text-align: center;
   overflow: hidden;
 }
 
-.hero-eyebrow {
-  color: #72b9ef;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 2.4px;
+.hero-greeting {
+  color: #f1f6ff;
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 750;
+  letter-spacing: -1.2px;
+}
+
+.hero-greeting span {
+  color: #55baff;
 }
 
 .assistant-hero h2 {
-  margin: 10px 0 5px;
+  margin: 5px 0 0;
   color: #f1f6ff;
-  font-size: clamp(21px, 2.4vw, 29px);
-  letter-spacing: -1px;
+  font-size: clamp(20px, 2.5vw, 29px);
+  letter-spacing: -0.8px;
 }
 
-.assistant-hero h2 span {
-  color: #70caff;
-}
+/* =========================================
+   ROBOT PRESENTATION
+========================================= */
 
-.assistant-hero > p {
-  margin: 0;
-  color: #8499b7;
-  font-size: 11px;
-}
-
-/* ROBOT FACE STAGE */
-
-.robot-face-stage {
+.robot-presentation {
   position: relative;
-  width: min(100%, 440px);
-  height: 350px;
+  width: min(100%, 680px);
+  height: 365px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -92,394 +96,429 @@
   isolation: isolate;
 }
 
-.face-aura {
+/* Robot container */
+
+.robot-stage {
+  position: relative;
+  width: 310px;
+  height: 350px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+}
+
+/* Background aura */
+
+.robot-aura {
   position: absolute;
-  z-index: -2;
-  width: 290px;
-  height: 290px;
+  z-index: -3;
+  top: 35px;
+  width: 300px;
+  height: 300px;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    #278ce85c 0%,
-    #236cb52b 42%,
+    #168dff45 0%,
+    #168dff1c 48%,
     transparent 72%
   );
-  filter: blur(12px);
-  animation: face-aura-breathe 3.5s ease-in-out infinite;
+  filter: blur(13px);
+  animation: aura-breathe 3s ease-in-out infinite;
 }
 
-.face-ring {
+/* Neon ring */
+
+.robot-halo {
   position: absolute;
-  z-index: -1;
-  left: 50%;
-  top: 48%;
-  width: 310px;
-  height: 115px;
-  border: 1px solid #4cbef53b;
-  border-radius: 50%;
-  transform: translate(-50%, -50%) rotate(-18deg);
-  animation: face-ring-rotate 12s linear infinite;
-}
-
-.face-ring-two {
-  width: 350px;
-  height: 145px;
-  border-color: #4b8fda24;
-  transform: translate(-50%, -50%) rotate(20deg);
-  animation-direction: reverse;
-  animation-duration: 16s;
-}
-
-/* HEAD */
-
-.robot-head {
-  position: relative;
-  z-index: 2;
-  width: 245px;
-  height: 275px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  animation: head-float 4s ease-in-out infinite;
-  filter: drop-shadow(0 20px 30px #0009);
-}
-
-.head-shell {
-  position: relative;
-  width: 195px;
-  height: 225px;
-  overflow: hidden;
-  border: 2px solid #b8d0e8;
-  border-radius: 46% 46% 43% 43% / 38% 38% 49% 49%;
-  background:
-    linear-gradient(115deg, #ffffff 0%, #dce8f5 20%, #91a8c4 55%, #536e8e 100%);
-  box-shadow:
-    inset 8px 5px 15px #ffffffaa,
-    inset -10px -10px 20px #203854a8,
-    0 0 25px #4cbdff35;
-}
-
-.head-shell-highlight {
-  position: absolute;
-  top: 8px;
-  left: 27px;
-  width: 95px;
-  height: 12px;
-  border-radius: 50%;
-  background: #ffffffc9;
-  filter: blur(5px);
-}
-
-.head-top-light {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 4;
-  width: 5px;
-  height: 24px;
-  border-radius: 5px;
-  background: #65e5ff;
-  box-shadow: 0 0 9px #52dfff, 0 0 22px #52dfff;
-  transform: translateX(-50%);
-  animation: antenna-glow 2s ease-in-out infinite;
-}
-
-.head-side {
-  position: absolute;
-  z-index: -1;
-  top: 95px;
-  width: 35px;
-  height: 75px;
-  border: 2px solid #a9c3df;
-  border-radius: 13px;
-  background: linear-gradient(135deg, #e8f3ff, #637e9e);
-  box-shadow: 0 0 15px #4bbdff35;
-}
-
-.head-side-left {
-  left: 0;
-  transform: rotate(-13deg);
-}
-
-.head-side-right {
-  right: 0;
-  transform: rotate(13deg);
-}
-
-.head-side span {
-  position: absolute;
+  z-index: -2;
   top: 17px;
+  left: 50%;
+  width: 285px;
+  height: 285px;
+  border: 2px solid #168dff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 12px #168dff99,
+    0 0 30px #168dff55,
+    inset 0 0 25px #168dff30;
+  transform: translateX(-50%);
+  animation: halo-glow 3s ease-in-out infinite;
+}
+
+.halo-light {
+  position: absolute;
+  top: -4px;
   left: 50%;
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #52ddff;
-  box-shadow: 0 0 12px #52ddff;
-  transform: translateX(-50%);
+  background: #74eaff;
+  box-shadow: 0 0 12px #38cfff;
 }
 
-.head-side i {
+/* =========================================
+   ROBOT HEAD
+========================================= */
+
+.robot-avatar {
   position: absolute;
-  bottom: 13px;
+  z-index: 2;
+  top: 30px;
+  width: 280px;
+  height: 310px;
+  animation: robot-float 4s ease-in-out infinite;
+}
+
+/* Main head */
+
+.robot-head {
+  position: absolute;
+  z-index: 4;
+  top: 0;
   left: 50%;
-  width: 4px;
-  height: 20px;
-  border-radius: 5px;
-  background: #6887a9;
+  width: 190px;
+  height: 180px;
+  border: 3px solid #d8eaff;
+  border-radius: 47% 47% 43% 43%;
+  background: linear-gradient(
+    135deg,
+    #ffffff 0%,
+    #e5f0ff 30%,
+    #a8c3e9 68%,
+    #718bbd 100%
+  );
+  box-shadow:
+    inset 5px 6px 12px #ffffff,
+    inset -7px -9px 18px #627da9,
+    0 0 22px #4c9dff88;
   transform: translateX(-50%);
 }
 
-/* VISOR */
-
-.robot-visor {
+.robot-head-highlight {
   position: absolute;
-  top: 43px;
-  left: 14px;
-  right: 14px;
-  height: 137px;
-  overflow: hidden;
-  border: 2px solid #526e91;
-  border-radius: 40px 40px 36px 36px;
-  background: linear-gradient(145deg, #253e60, #08172c 75%);
-  box-shadow:
-    inset 0 0 22px #020b1b,
-    0 0 15px #50bfff24;
-}
-
-.visor-reflection {
-  position: absolute;
-  top: 8px;
-  left: 24px;
-  width: 70px;
-  height: 5px;
+  top: 7px;
+  left: 32px;
+  width: 100px;
+  height: 9px;
   border-radius: 50%;
-  background: #a8eaff;
-  opacity: 0.18;
+  background: #ffffff;
   filter: blur(5px);
 }
 
-/* EYES */
+/* Robot ears */
 
-.robot-eyes {
+.robot-ear {
   position: absolute;
-  top: 43px;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: center;
-  gap: 28px;
+  z-index: -1;
+  top: 58px;
+  width: 25px;
+  height: 66px;
+  border: 3px solid #92b9ed;
+  border-radius: 12px;
+  background: linear-gradient(
+    90deg,
+    #536fa7,
+    #d9eaff,
+    #829fd0
+  );
+  box-shadow: 0 0 13px #168dff55;
 }
 
-.robot-eye {
-  position: relative;
-  width: 47px;
-  height: 29px;
+.robot-ear-left {
+  left: -16px;
+}
+
+.robot-ear-right {
+  right: -16px;
+}
+
+.robot-ear span {
+  position: absolute;
+  top: 17px;
+  left: 50%;
+  width: 6px;
+  height: 22px;
+  border-radius: 5px;
+  background: #42d9ff;
+  box-shadow: 0 0 10px #42d9ff;
+  transform: translateX(-50%);
+}
+
+/* Robot face visor */
+
+.robot-visor {
+  position: absolute;
+  top: 37px;
+  left: 13px;
+  right: 13px;
+  height: 120px;
   overflow: hidden;
-  border-radius: 50%;
-  background: linear-gradient(180deg, #8ff5ff, #36aaff 65%, #2875ff);
+  border: 3px solid #7796c5;
+  border-radius: 40px;
+  background: linear-gradient(
+    145deg,
+    #07182e,
+    #020817 75%
+  );
   box-shadow:
-    0 0 10px #40cfff,
-    0 0 25px #27aaff99,
-    inset 0 -5px 8px #1367d8;
+    inset 0 0 20px #000,
+    0 0 18px #168dff66;
+}
+
+/* Eyes */
+
+.robot-eye {
+  position: absolute;
+  top: 42px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #ffffff 0%,
+    #65edff 20%,
+    #12aaff 58%,
+    #0066ff 100%
+  );
+  box-shadow:
+    0 0 10px #20caff,
+    0 0 22px #168dff,
+    0 0 35px #168dff88;
   animation: eye-glow 2.5s ease-in-out infinite;
+}
+
+.robot-eye-left {
+  left: 37px;
+}
+
+.robot-eye-right {
+  right: 37px;
+  animation-delay: 0.2s;
 }
 
 .robot-eye span {
   position: absolute;
-  top: 4px;
-  left: 9px;
-  width: 16px;
+  top: 5px;
+  left: 7px;
+  width: 8px;
   height: 5px;
   border-radius: 50%;
-  background: #ffffffd9;
-  filter: blur(2px);
+  background: #ffffff;
+  filter: blur(1px);
 }
 
-.right-eye {
-  animation-delay: 0.15s;
-}
-
-.robot-nose-light {
-  position: absolute;
-  top: 83px;
-  left: 50%;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #55dfff;
-  box-shadow: 0 0 9px #55dfff;
-  transform: translateX(-50%);
-}
-
-/* MOUTH */
+/* Smile */
 
 .robot-mouth {
   position: absolute;
+  top: 86px;
   left: 50%;
-  top: 100px;
-  width: 43px;
-  height: 11px;
-  overflow: hidden;
-  border-bottom: 3px solid #57dfff;
+  width: 30px;
+  height: 12px;
+  border-bottom: 3px solid #40dfff;
   border-radius: 0 0 50% 50%;
+  filter: drop-shadow(0 0 6px #40dfff);
   transform: translateX(-50%);
-  filter: drop-shadow(0 0 5px #4edaff);
 }
 
 .robot-mouth span {
   display: block;
-  width: 100%;
-  height: 100%;
-  background: #55dfff;
-  opacity: 0;
-  transform: scaleY(0);
 }
 
-/* JAW */
+/* =========================================
+   ROBOT NECK AND UPPER BODY
+========================================= */
 
-.jaw-section {
+.robot-neck {
   position: absolute;
-  bottom: 8px;
+  z-index: 2;
+  top: 165px;
   left: 50%;
-  width: 105px;
-  height: 24px;
-  border-bottom: 2px solid #7b96b4;
-  border-radius: 0 0 50% 50%;
-  transform: translateX(-50%);
-}
-
-.jaw-line {
-  position: absolute;
-  top: 5px;
-  left: 20px;
-  right: 20px;
-  height: 2px;
-  background: #607d9d;
-}
-
-.jaw-light {
-  position: absolute;
-  bottom: 1px;
-  left: 50%;
-  width: 30px;
-  height: 3px;
-  border-radius: 5px;
-  background: #5de4ff;
-  box-shadow: 0 0 9px #5de4ff;
-  transform: translateX(-50%);
-}
-
-/* NECK BASE */
-
-.neck-base {
-  position: absolute;
-  z-index: -1;
-  bottom: 4px;
-  left: 50%;
-  width: 95px;
-  height: 18px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid #829ab6;
+  width: 76px;
+  height: 35px;
+  border: 2px solid #9ab5da;
   border-radius: 10px;
-  background: linear-gradient(90deg, #647d9b, #dce9f6, #607a99);
+  background: linear-gradient(
+    90deg,
+    #627da8,
+    #eff7ff,
+    #718ab7
+  );
+  box-shadow: 0 0 12px #168dff44;
   transform: translateX(-50%);
 }
 
-.neck-base span {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #4edfff;
-  box-shadow: 0 0 7px #4edfff;
+.robot-neck span {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 23px;
+  height: 4px;
+  border-radius: 5px;
+  background: #45dfff;
+  box-shadow: 0 0 8px #45dfff;
+  transform: translateX(-50%);
 }
 
-/* ENERGY EFFECTS */
+/* Upper body */
 
-.face-energy {
+.robot-upper-body {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 280px;
+  height: 135px;
+  transform: translateX(-50%);
+}
+
+/* Shoulders */
+
+.robot-shoulder {
   position: absolute;
   z-index: 1;
-  width: 270px;
-  height: 270px;
-  pointer-events: none;
+  bottom: 4px;
+  width: 65px;
+  height: 125px;
+  border: 2px solid #b8d1f0;
+  border-radius: 50% 50% 25% 25%;
+  background: linear-gradient(
+    105deg,
+    #667fae,
+    #f2f8ff 45%,
+    #819bc7
+  );
+  box-shadow:
+    inset 0 0 12px #ffffffa8,
+    0 0 15px #168dff35;
 }
 
-.face-energy span {
+.robot-shoulder-left {
+  left: 7px;
+  transform: rotate(12deg);
+}
+
+.robot-shoulder-right {
+  right: 7px;
+  transform: rotate(-12deg);
+}
+
+/* Chest */
+
+.robot-chest {
   position: absolute;
-  width: 5px;
-  height: 5px;
+  z-index: 2;
+  bottom: 0;
+  left: 50%;
+  width: 165px;
+  height: 128px;
+  overflow: hidden;
+  border: 3px solid #b6d2f3;
+  border-radius: 43px 43px 25px 25px;
+  background: linear-gradient(
+    145deg,
+    #f5f9ff,
+    #c0d3ee 48%,
+    #708bb9
+  );
+  box-shadow:
+    inset 0 -12px 20px #526f9e,
+    inset 0 5px 12px #ffffff,
+    0 0 25px #168dff44;
+  transform: translateX(-50%);
+}
+
+.robot-chest-inner {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  width: 105px;
+  height: 100px;
+  border: 2px solid #809dc4;
+  border-radius: 35px 35px 18px 18px;
+  background: linear-gradient(
+    145deg,
+    #d7e8ff,
+    #829fc8
+  );
+  transform: translateX(-50%);
+}
+
+/* Chest core */
+
+.robot-core {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border: 3px solid #50dcff;
   border-radius: 50%;
-  background: #6ce9ff;
-  box-shadow: 0 0 12px #40cfff;
-  opacity: 0;
+  background: radial-gradient(
+    circle,
+    #258fff,
+    #071c49
+  );
+  color: #ffffff;
+  font-size: 31px;
+  box-shadow:
+    0 0 12px #168dff,
+    0 0 25px #168dff88,
+    inset 0 0 12px #46dfff;
+  transform: translateX(-50%);
+  animation: core-pulse 2s ease-in-out infinite;
 }
 
-.face-energy span:nth-child(1) {
-  top: 22%;
-  left: 5%;
-  animation: energy-particle 3s 0.2s infinite;
-}
-
-.face-energy span:nth-child(2) {
-  top: 70%;
-  right: 8%;
-  animation: energy-particle 3.5s 1s infinite;
-}
-
-.face-energy span:nth-child(3) {
-  top: 15%;
-  right: 12%;
-  animation: energy-particle 4s 1.5s infinite;
-}
-
-.face-energy span:nth-child(4) {
-  bottom: 12%;
-  left: 14%;
-  animation: energy-particle 3.2s 0.7s infinite;
-}
-
-/* STATE LABEL */
+/* =========================================
+   ROBOT STATE LABEL
+========================================= */
 
 .robot-state-label {
   position: absolute;
-  z-index: 4;
-  bottom: 3px;
+  z-index: 5;
+  bottom: -2px;
+  left: 50%;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 14px;
-  border: 1px solid #294d70;
+  padding: 8px 15px;
+  border: 1px solid #2478b5;
   border-radius: 30px;
-  background: #0d2037e8;
-  color: #9ec6e8;
-  font-size: 8px;
+  background: #0c2038ed;
+  color: #c2e6ff;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.3px;
+  white-space: nowrap;
+  transform: translateX(-50%);
 }
 
 .state-pulse {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
+  flex: none;
   border-radius: 50%;
   background: #55dfa9;
-  box-shadow: 0 0 8px #55dfa9;
+  box-shadow: 0 0 9px #55dfa9;
 }
 
-/* SPEAKING WAVE */
+/* Sound wave */
 
-.face-sound-wave {
+.robot-sound-wave {
   position: absolute;
-  z-index: 5;
-  bottom: 39px;
+  z-index: 6;
+  bottom: 36px;
+  left: 50%;
   display: flex;
   align-items: center;
   gap: 4px;
   height: 30px;
+  transform: translateX(-50%);
 }
 
-.face-sound-wave i {
+.robot-sound-wave i {
   width: 3px;
   height: var(--bar-height);
   border-radius: 4px;
@@ -489,9 +528,66 @@
   animation-delay: var(--bar-delay);
 }
 
-/* ROBOT STATES */
+/* =========================================
+   ROBOT PROMPT BUBBLES
+========================================= */
 
-.robot-listening .face-aura {
+.robot-prompt {
+  position: absolute;
+  z-index: 6;
+  width: 155px;
+  min-height: 75px;
+  display: flex;
+  align-items: center;
+  padding: 13px 15px;
+  border: 1px solid #174d89;
+  border-radius: 18px;
+  background: linear-gradient(
+    145deg,
+    #102b50,
+    #0b1c36
+  );
+  color: #e3f1ff;
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: 0.25s ease;
+  box-shadow: 0 8px 20px #0003;
+}
+
+.robot-prompt:hover {
+  border-color: #35baff;
+  background: #143762;
+  box-shadow: 0 0 20px #168dff40;
+  transform: translateY(-4px);
+}
+
+.prompt-left-top {
+  top: 65px;
+  left: 0;
+}
+
+.prompt-right-top {
+  top: 65px;
+  right: 0;
+}
+
+.prompt-left-bottom {
+  bottom: 42px;
+  left: 15px;
+}
+
+.prompt-right-bottom {
+  right: 15px;
+  bottom: 42px;
+}
+
+/* =========================================
+   ROBOT STATES
+========================================= */
+
+.robot-listening .robot-aura {
   background: radial-gradient(
     circle,
     #25d9b55c,
@@ -500,9 +596,19 @@
   );
 }
 
+.robot-listening .robot-halo {
+  border-color: #35e5c0;
+  box-shadow: 0 0 25px #35e5c088;
+}
+
 .robot-listening .robot-eye {
-  background: linear-gradient(180deg, #a1ffe7, #36e0ba 65%, #159c8d);
-  box-shadow: 0 0 15px #35e7bf, 0 0 30px #25d9b588;
+  background: radial-gradient(
+    circle,
+    #dffff5,
+    #36e0ba 55%,
+    #159c8d
+  );
+  box-shadow: 0 0 20px #35e7bf;
 }
 
 .robot-listening .state-pulse {
@@ -510,7 +616,7 @@
   animation: state-pulse 1s infinite;
 }
 
-.robot-thinking .face-aura {
+.robot-thinking .robot-aura {
   background: radial-gradient(
     circle,
     #6a70ff66,
@@ -520,16 +626,22 @@
   animation-duration: 0.8s;
 }
 
-.robot-thinking .robot-head {
-  animation: head-thinking 1.2s ease-in-out infinite;
+.robot-thinking .robot-halo {
+  border-color: #9a79ff;
+  animation-duration: 1s;
 }
 
 .robot-thinking .robot-eye {
-  background: linear-gradient(180deg, #c5a8ff, #7765ff);
-  box-shadow: 0 0 15px #8875ff, 0 0 30px #8875ff88;
+  background: radial-gradient(
+    circle,
+    #ffffff,
+    #a58aff 55%,
+    #7055ff
+  );
+  box-shadow: 0 0 20px #8875ff;
 }
 
-.robot-speaking .face-aura {
+.robot-speaking .robot-aura {
   background: radial-gradient(
     circle,
     #29bfff66,
@@ -539,26 +651,26 @@
 }
 
 .robot-speaking .robot-mouth {
-  animation: mouth-talking 0.25s ease-in-out infinite alternate;
+  height: 18px;
+  border-radius: 8px;
+  background: #35d9ff;
+  animation: mouth-talk 0.25s ease-in-out infinite alternate;
 }
 
-.robot-speaking .robot-mouth span {
-  opacity: 0.8;
-  animation: mouth-inner 0.25s ease-in-out infinite alternate;
+.robot-speaking .robot-halo {
+  border-color: #48d7ff;
 }
 
-.robot-speaking .robot-head {
-  animation: head-speaking 0.4s ease-in-out infinite alternate;
-}
-
-/* QUICK PROMPTS */
+/* =========================================
+   QUICK PROMPTS
+========================================= */
 
 .quick-prompts {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-  margin-top: 4px;
+  margin-top: 3px;
 }
 
 .quick-prompts button {
@@ -569,6 +681,7 @@
   color: #a8c0dc;
   font-size: 9px;
   transition: 0.2s;
+  cursor: pointer;
 }
 
 .quick-prompts button:hover {
@@ -578,7 +691,9 @@
   transform: translateY(-2px);
 }
 
-/* CONVERSATION */
+/* =========================================
+   CONVERSATION
+========================================= */
 
 .conversation-drawer {
   margin: 0 20px 15px;
@@ -687,6 +802,7 @@
   background: none;
   color: #7f9dc6;
   font-size: 8px;
+  cursor: pointer;
 }
 
 .thinking-line {
@@ -713,7 +829,9 @@
   animation-delay: 0.4s;
 }
 
-/* VOICE STATUS */
+/* =========================================
+   VOICE STATUS
+========================================= */
 
 .assistant-bottom {
   padding: 0 20px 16px;
@@ -782,7 +900,9 @@
   background: #34265b;
 }
 
-/* COMPOSER */
+/* =========================================
+   COMPOSER
+========================================= */
 
 .composer {
   display: flex;
@@ -823,6 +943,7 @@
   border-radius: 10px;
   color: #d6e5fa;
   background: #263b59;
+  cursor: pointer;
 }
 
 .mic-button:hover {
@@ -852,102 +973,71 @@
   font-size: 8px;
 }
 
-/* ANIMATIONS */
+/* =========================================
+   ANIMATIONS
+========================================= */
 
-@keyframes head-float {
+@keyframes robot-float {
   0%, 100% {
     transform: translateY(0);
   }
+
   50% {
-    transform: translateY(-8px);
+    transform: translateY(-7px);
   }
 }
 
-@keyframes head-thinking {
-  0%, 100% {
-    transform: translateY(0) rotate(0);
-  }
-  50% {
-    transform: translateY(-6px) rotate(-3deg);
-  }
-}
-
-@keyframes head-speaking {
-  from {
-    transform: translateY(0) scale(1);
-  }
-  to {
-    transform: translateY(-3px) scale(1.015);
-  }
-}
-
-@keyframes face-aura-breathe {
+@keyframes aura-breathe {
   0%, 100% {
     opacity: 0.55;
     transform: scale(0.94);
   }
+
   50% {
     opacity: 1;
     transform: scale(1.08);
   }
 }
 
-@keyframes face-ring-rotate {
-  from {
-    transform: translate(-50%, -50%) rotate(-18deg);
+@keyframes halo-glow {
+  0%, 100% {
+    opacity: 0.65;
+    box-shadow: 0 0 12px #168dff66;
   }
-  to {
-    transform: translate(-50%, -50%) rotate(342deg);
+
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 30px #168dffcc;
   }
 }
 
 @keyframes eye-glow {
   0%, 100% {
-    filter: brightness(0.9);
+    filter: brightness(0.85);
   }
+
   50% {
-    filter: brightness(1.25);
+    filter: brightness(1.35);
   }
 }
 
-@keyframes antenna-glow {
+@keyframes core-pulse {
   0%, 100% {
-    opacity: 0.6;
+    box-shadow: 0 0 12px #168dff;
   }
+
   50% {
-    opacity: 1;
-    box-shadow: 0 0 15px #52dfff, 0 0 30px #52dfff;
+    box-shadow: 0 0 28px #168dff, 0 0 40px #168dff88;
   }
 }
 
-@keyframes mouth-talking {
+@keyframes mouth-talk {
   from {
-    height: 8px;
-    border-radius: 0 0 50% 50%;
+    transform: translateX(-50%) scaleY(0.7);
   }
-  to {
-    height: 19px;
-    border-radius: 8px;
-  }
-}
 
-@keyframes mouth-inner {
-  from {
-    transform: scaleY(0.2);
-  }
   to {
-    transform: scaleY(0.9);
-  }
-}
-
-@keyframes energy-particle {
-  0%, 100% {
-    opacity: 0;
-    transform: translateY(10px) scale(0.5);
-  }
-  50% {
-    opacity: 1;
-    transform: translateY(-12px) scale(1.2);
+    transform: translateX(-50%) scaleY(1.4);
   }
 }
 
@@ -955,6 +1045,7 @@
   from {
     transform: scaleY(0.35);
   }
+
   to {
     transform: scaleY(1);
   }
@@ -974,15 +1065,32 @@
   }
 }
 
-/* RESPONSIVE */
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1050px) {
+  .robot-presentation {
+    max-width: 600px;
+  }
+
+  .robot-prompt {
+    width: 135px;
+    font-size: 11px;
+  }
+}
 
 @media (max-width: 900px) {
   .assistant-hero {
-    min-height: 520px;
+    min-height: 550px;
   }
 
-  .robot-face-stage {
-    height: 330px;
+  .robot-presentation {
+    height: 365px;
+  }
+
+  .robot-stage {
+    transform: scale(0.9);
   }
 }
 
@@ -996,24 +1104,51 @@
   }
 
   .assistant-hero {
-    min-height: 490px;
+    min-height: 530px;
     padding: 23px 10px 14px;
   }
 
-  .robot-face-stage {
-    height: 310px;
+  .hero-greeting {
+    font-size: 25px;
   }
 
-  .robot-head {
-    transform: scale(0.88);
+  .assistant-hero h2 {
+    font-size: 20px;
   }
 
-  .face-ring {
-    width: 260px;
+  .robot-presentation {
+    height: 375px;
   }
 
-  .face-ring-two {
-    width: 290px;
+  .robot-stage {
+    transform: scale(0.78);
+  }
+
+  .robot-prompt {
+    width: 110px;
+    min-height: 60px;
+    padding: 8px;
+    font-size: 9px;
+  }
+
+  .prompt-left-top {
+    left: 0;
+    top: 25px;
+  }
+
+  .prompt-right-top {
+    right: 0;
+    top: 25px;
+  }
+
+  .prompt-left-bottom {
+    left: 0;
+    bottom: 20px;
+  }
+
+  .prompt-right-bottom {
+    right: 0;
+    bottom: 20px;
   }
 
   .conversation-drawer {
@@ -1039,14 +1174,38 @@
   }
 }
 
+@media (max-width: 420px) {
+  .robot-stage {
+    transform: scale(0.68);
+  }
+
+  .robot-prompt {
+    width: 95px;
+    font-size: 8px;
+  }
+
+  .hero-greeting {
+    font-size: 22px;
+  }
+
+  .assistant-hero h2 {
+    font-size: 18px;
+  }
+
+  .voice-state {
+    font-size: 7px;
+  }
+}
+
+/* Reduce motion accessibility */
+
 @media (prefers-reduced-motion: reduce) {
-  .robot-head,
-  .face-aura,
-  .face-ring,
+  .robot-avatar,
+  .robot-aura,
+  .robot-halo,
   .robot-eye,
-  .head-top-light,
-  .face-energy span,
-  .face-sound-wave i,
+  .robot-core,
+  .robot-sound-wave i,
   .thinking-line span {
     animation: none !important;
   }
