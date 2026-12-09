@@ -31,6 +31,7 @@ function App() {
   const [input, setInput] = useState('')
   const [listening, setListening] = useState(false)
   const [speaking, setSpeaking] = useState(false)
+  const [thinking, setThinking] = useState(false)
 
   const title = pageTitles[activePage] || pageTitles.Chat
 
@@ -47,11 +48,16 @@ function App() {
     const reply = {
       id: Date.now() + 1,
       role: 'assistant',
-      text: `I received your message: "${clean}". I'm currently running in frontend demo mode. Once the FastAPI backend is connected, I'll be able to process this with the AI agent and your saved context.`,
+      text: `I received your message: "${clean}". This is the frontend preview, so I can demonstrate the conversation interface for now. When the FastAPI and AI backend are connected, I will be able to answer using the AI agent and your saved context.`,
       time: 'Now',
     }
-    setMessages((current) => [...current, userMessage, reply])
+    setMessages((current) => [...current, userMessage])
     setInput('')
+    setThinking(true)
+    window.setTimeout(() => {
+      setMessages((current) => [...current, reply])
+      setThinking(false)
+    }, 850)
   }
 
   const speak = (text) => {
@@ -61,7 +67,7 @@ function App() {
     }
     window.speechSynthesis.cancel()
     const utterance = new SpeechSynthesisUtterance(text)
-    utterance.lang = 'en-US'
+    utterance.lang = 'uz-UZ'
     utterance.onstart = () => setSpeaking(true)
     utterance.onend = () => setSpeaking(false)
     utterance.onerror = () => setSpeaking(false)
@@ -76,7 +82,7 @@ function App() {
     }
     if (listening) return
     const recognition = new SpeechRecognition()
-    recognition.lang = 'en-US'
+    recognition.lang = 'uz-UZ'
     recognition.interimResults = false
     recognition.continuous = false
     recognition.onstart = () => setListening(true)
@@ -116,6 +122,7 @@ function App() {
             onListen={startListening}
             listening={listening}
             speaking={speaking}
+            thinking={thinking}
             onSpeak={speak}
           />
           <RightPanel tasks={tasks} notes={notes} onNavigate={setActivePage} />
@@ -147,7 +154,7 @@ function App() {
       </section>
     }
     return <section className="wide-card settings-card"><h3>Preferences</h3><div className="setting-row"><div><strong>Appearance</strong><p>Dark navy theme</p></div><span className="setting-value">Dark</span></div><div className="setting-row"><div><strong>Assistant voice</strong><p>Browser speech synthesis</p></div><span className="setting-value">Available</span></div><div className="setting-row"><div><strong>Backend connection</strong><p>AI responses and persistent data</p></div><span className="status-pill">Not connected</span></div></section>
-  }, [activePage, messages, input, listening, speaking, tasks, notes])
+  }, [activePage, messages, input, listening, speaking, thinking, tasks, notes])
 
   return (
     <div className="app-shell">
