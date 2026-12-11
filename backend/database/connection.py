@@ -1,10 +1,11 @@
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker,DeclarativeBase
+from sqlalchemy.orm import sessionmaker, DeclarativeBase
 from urllib.parse import quote_plus
 
 from backend.config.settings import settings
 
-DATABASE_URL = settings.DATABASE_URL(
+
+DATABASE_URL = (
     f"postgresql+psycopg://"
     f"{quote_plus(settings.DB_USER)}:"
     f"{quote_plus(settings.DB_PASSWORD)}@"
@@ -12,18 +13,22 @@ DATABASE_URL = settings.DATABASE_URL(
     f"{settings.DB_PORT}/"
     f"{settings.DB_NAME}"
 )
+
 engine = create_engine(
     DATABASE_URL,
-    pool_pre_pution=True,
+    pool_pre_ping=True
 )
+
 SessionLocal = sessionmaker(
     autocommit=False,
     autoflush=False,
     bind=engine
 )
 
+
 class Base(DeclarativeBase):
     pass
+
 
 def get_db():
     db = SessionLocal()
@@ -31,4 +36,3 @@ def get_db():
         yield db
     finally:
         db.close()
-
