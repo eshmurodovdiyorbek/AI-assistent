@@ -1,7 +1,6 @@
 from uuid import UUID
-from datetime import datetime
 
-from sqlalchemy import select , func
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.database.models.note import Note
