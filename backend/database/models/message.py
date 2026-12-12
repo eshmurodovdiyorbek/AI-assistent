@@ -24,7 +24,7 @@ class Message(Base):
 
     conversation_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("conversations_id"),
+        ForeignKey("conversations.id"),
         nullable=False,
         index=True
     )
