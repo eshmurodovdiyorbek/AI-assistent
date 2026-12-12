@@ -14,7 +14,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from backend.database.connection import Base
 
 class Task(Base):
-    __tablename__ = 'task'
+    __tablename__ = 'tasks'
 
     id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True),
@@ -47,7 +47,7 @@ class Task(Base):
     is_completed: Mapped[bool] = mapped_column(
         Boolean,
         default=False,
-        nullable=True,
+        nullable=False,
     )
 
     priority: Mapped[str] = mapped_column(

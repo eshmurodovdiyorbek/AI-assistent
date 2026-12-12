@@ -1,4 +1,3 @@
-
 from uuid import UUID
 
 from sqlalchemy import select
@@ -82,21 +81,4 @@ class ConversationRepository:
 
         return conversation
 
-    def delete(
-        self,
-        conversation_id: UUID,
-        user_id: UUID
-    ) -> bool:
 
-        conversation = self.get_by_id(
-            conversation_id=conversation_id,
-            user_id=user_id
-        )
-
-        if conversation is None:
-            return False
-
-        self.db.delete(conversation)
-        self.db.flush()
-
-        return True
