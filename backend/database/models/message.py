@@ -14,7 +14,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from backend.database.connection import Base
 
 class Message(Base):
-    __table__ = "messages"
+    __tablename__ = "messages"
 
     id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True),
@@ -24,7 +24,7 @@ class Message(Base):
 
     conversation_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("conversation_id",ondelete="CASCADE"),
+        ForeignKey("conversations_id"),
         nullable=False,
         index=True
     )

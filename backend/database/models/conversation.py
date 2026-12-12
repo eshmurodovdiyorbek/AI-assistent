@@ -13,7 +13,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from backend.database.connection import Base
 
 class Conversation(Base):
-    __tablename__ = 'conversation'
+    __tablename__ = 'conversations'
 
     id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True),
@@ -23,7 +23,7 @@ class Conversation(Base):
 
     user_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey('user.id',ondelete='CASCADE'),
+        ForeignKey('users.id',ondelete='CASCADE'),
         nullable=False,
         index=True,
     )

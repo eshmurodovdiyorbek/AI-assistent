@@ -44,8 +44,17 @@ class TaskRepository:
         if task is None:
             return None
 
+        allowed_fields = {
+            "title",
+            "description",
+            "due_date",
+            "is_completed",
+            "priority",
+        }
+
         for key, value in update_data.items():
-            setattr(task, key, value)
+            if key in allowed_fields:
+                setattr(task, key, value)
 
         self.db.flush()
 

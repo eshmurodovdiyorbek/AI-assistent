@@ -34,9 +34,20 @@ class UserRepository:
         return result.scalar_one_or_none()
 
     def update(self,user: User, update_data:dict) -> User:
+        allowed_fields = {
+            "full_name",
+            "date_of_birth",
+            "phone",
+            "email",
+            "password_hash",
+        }
+
         for key, value in update_data.items():
-            setattr(user, key, value)
+            if key in allowed_fields:
+                setattr(user, key, value)
+
         self.db.flush()
+
         return user
 
     def delete(self,user: User):

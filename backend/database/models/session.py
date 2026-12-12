@@ -13,7 +13,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from backend.database.connection import Base
 
 class Session(Base):
-    __tablename__ = "session"
+    __tablename__ = "sessions"
 
     id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True),
@@ -23,12 +23,12 @@ class Session(Base):
 
     user_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("user.id", ondelete="CASCADE"),
+        ForeignKey("users.id", ondelete="CASCADE"),
         unique=True,
         nullable=False,
     )
 
-    refresh_token: Mapped[str] = mapped_column(
+    refresh_token_hash: Mapped[str] = mapped_column(
         String(255),
         unique=True,
         nullable=False,
@@ -41,7 +41,7 @@ class Session(Base):
 
     revoked_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
-        nullable=False,
+        nullable=True,
     )
 
     created_at: Mapped[datetime] = mapped_column(
@@ -52,5 +52,5 @@ class Session(Base):
 
     last_used_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
-        nullable=False,
+        nullable=True,
     )

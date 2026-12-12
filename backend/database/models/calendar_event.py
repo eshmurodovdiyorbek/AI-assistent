@@ -13,7 +13,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 from backend.database.connection import Base
 
-class CalendarEvent(Base):
+class  CalendarEvent(Base):
     __tablename__ = 'calendar_events'
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -31,7 +31,7 @@ class CalendarEvent(Base):
 
     title: Mapped[str] = mapped_column(
         String(255),
-        nullable=True,
+        nullable=False,
     )
 
     description: Mapped[str | None] = mapped_column(
@@ -41,7 +41,7 @@ class CalendarEvent(Base):
 
     start_time: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        nullable=True,
+        nullable=False,
     )
 
     end_time: Mapped[datetime | None] = mapped_column(
