@@ -1,5 +1,5 @@
 from uuid import UUID
-
+from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DBSession
 
@@ -35,7 +35,7 @@ class MessageRepository:
             role=role,
             content=content
         )
-
+        conversation.updated_at = datetime.now(timezone.utc)
         self.db.add(message)
         self.db.flush()
 

@@ -49,7 +49,3 @@ class UserRepository:
         self.db.flush()
 
         return user
-
-    def delete(self,user: User):
-        self.db.delete(user)
-        self.db.flush()
