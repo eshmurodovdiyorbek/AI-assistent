@@ -6,7 +6,7 @@ from backend.database.models.task import Task
 
 class TaskRepository:
 
-    def __init__(self,db,Session):
+    def __init__(self,db:Session):
         self.db = db
 
     def create(self,user_id:UUID,task_data:dict) -> Task:
@@ -27,10 +27,10 @@ class TaskRepository:
         result = self.db.execute(statement)
         return result.scalar_one_or_none()
 
-    def get_all_by_user(self,task_id:UUID,user_id:UUID) -> list[Task]:
+    def get_all_by_user(self,user_id:UUID) -> list[Task]:
         statement =select(Task).where(Task.user_id == user_id).order_by(Task.created_at.desc())
         result = self.db.execute(statement)
-        return list(result.scalar().all())
+        return list(result.scalars().all())
 
     def update(
             self,
@@ -51,7 +51,7 @@ class TaskRepository:
 
         return task
 
-    def delete(self,task_id:UUID,user_id:UUID) -> Task | None:
+    def delete(self,task_id:UUID,user_id:UUID) -> bool:
         task = self.get_by_id(task_id, user_id)
 
         if task is None:
@@ -67,7 +67,7 @@ class TaskRepository:
             select(Task)
             .where(
                 Task.user_id == user_id,
-                Task.is_completed == False
+                Task.is_completed == (False)
             )
             .order_by(Task.created_at.desc())
         )
@@ -81,7 +81,7 @@ class TaskRepository:
             select(Task)
             .where(
                 Task.user_id == user_id,
-                Task.is_completed == True
+                Task.is_completed == (True)
             )
             .order_by(Task.created_at.desc())
         )
