@@ -40,6 +40,7 @@ class UserRepository:
             "phone",
             "email",
             "password_hash",
+            "is_active"
         }
 
         for key, value in update_data.items():
