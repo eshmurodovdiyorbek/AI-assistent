@@ -52,3 +52,5 @@ class TokenService:
             incoming_hash,
             stored_token_hash
         )
+    """Bu kod forget_password bilan reset_password hali tayyor emas uni 
+    otp_service.py tayyor bulgan tayyor qilamiz"""

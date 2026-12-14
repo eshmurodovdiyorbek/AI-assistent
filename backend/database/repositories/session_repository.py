@@ -75,4 +75,15 @@ class SessionRepository:
         self.db.flush()
         return session
 
+    def delete_by_user_id(self, user_id: UUID) -> bool:
+        session = self.get_by_user_id(user_id)
+
+        if session is None:
+            return False
+
+        self.db.delete(session)
+        self.db.flush()
+
+        return True
+
 
