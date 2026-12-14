@@ -19,5 +19,9 @@ class NotificationListResponse(BaseModel):
     notifications: list[NotificationResponse]
     total: int
 
+class NotificationUnreadListResponse(BaseModel):
+    notifications: list[NotificationResponse]
+    total: int
+
 class NotificationUnreadCountResponse(BaseModel):
     unread_count: int
