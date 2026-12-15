@@ -17,3 +17,6 @@ class AgentState(TypedDict):
     final_response: str
 
     error: str | None
+
+    agent_plan: list[str]
+    current_agent_index: int
