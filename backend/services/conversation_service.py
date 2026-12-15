@@ -15,7 +15,6 @@ class ConversationService:
         self.db = db
         self.conversation_repository = conversation_repository
 
-    # 1. Yangi suhbat yaratish
     def create_conversation(
         self,
         user_id: UUID,
