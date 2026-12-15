@@ -3,6 +3,7 @@ from pydantic_settings import BaseSettings,SettingsConfigDict
 class Settings(BaseSettings):
     APP_NAME: str = "Diyorbek_AI"
     APP_ENV : str = "development"
+    GROQ_API_TOKEN : str
     DEBUG : bool = True
 
     DB_HOST: str = "localhost"
