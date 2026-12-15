@@ -29,7 +29,7 @@ class TaskService:
 
         return task
 
-    def gat_all_tasks(self,user_id: UUID):
+    def get_all_tasks(self,user_id: UUID):
         task = self.task_repository.get_all_by_user(
             user_id = user_id
         )
@@ -63,8 +63,13 @@ class TaskService:
             task_id=task_id,
             user_id=user_id
         )
+        if task is None:
+            raise ValueError("Task not found")
 
-        self.task_repository.delete(task_id, user_id)
+        self.task_repository.delete(
+            task_id=task_id,
+            user_id=user_id
+        )
         self.db.commit()
         return True
 
