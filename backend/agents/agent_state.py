@@ -10,7 +10,7 @@ class AgentState(TypedDict):
 
     messages: Annotated[list,add_messages]
 
-    current_agent: str
+    current_agent: str | None
 
     agent_result: str
 
