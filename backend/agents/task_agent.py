@@ -67,7 +67,7 @@ class TaskAgent:
             temperature=0,
         )
 
-        self.task_llm = self.llm.with_structured_output(
+        self.calendar_llm = self.llm.with_structured_output(
             TaskDecision
         )
 
