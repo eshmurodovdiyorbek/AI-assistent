@@ -18,10 +18,28 @@ class AutomationService:
         self.automation_repository = automation_repository
 
     def create_automation(
-        self,
-        user_id: UUID,
-        automation_data: dict
+            self,
+            user_id: UUID,
+            automation_data: dict
     ) -> Automation:
+
+        automation_data = automation_data.copy()
+
+        allowed_fields = {
+            "title",
+            "description",
+            "action_type",
+            "action_data",
+            "schedule_type",
+            "scheduled_at",
+            "recurrence_interval"
+        }
+
+        automation_data = {
+            key: value
+            for key, value in automation_data.items()
+            if key in allowed_fields
+        }
 
         schedule_type = automation_data.get("schedule_type")
 
@@ -35,11 +53,16 @@ class AutomationService:
         if scheduled_at is None:
             raise ValueError("Scheduled time is required")
 
-        if scheduled_at.tzinfo is None:
+        if scheduled_at.utcoffset() is None:
             raise ValueError("Scheduled time must include timezone")
 
         if scheduled_at <= datetime.now(timezone.utc):
             raise ValueError("Scheduled time must be in the future")
+
+        recurrence_interval = automation_data.get("recurrence_interval", 1)
+
+        if recurrence_interval < 1:
+            raise ValueError("Recurrence interval must be at least 1")
 
         automation_data["next_run_at"] = scheduled_at
 
