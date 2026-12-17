@@ -38,10 +38,11 @@ def supervisor_node(state: AgentState):
         - research
         - automation
         - notification
+        - conversation
 
         Kerakli agentlarni bajarilish tartibida tanla.
-        Agar hech qanday maxsus agent kerak bo'lmasa,
-        bo'sh ro'yxat qaytar.
+        Agar user oddiy suhbat qilsa yoki umumiy savol bersa
+        conversation agentni tanla.
         """
     )
     human_message = HumanMessage(
