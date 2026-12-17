@@ -12,7 +12,7 @@ class AgentState(TypedDict):
 
     current_agent: str | None
 
-    agent_result: str
+    agent_result: str | None
 
     final_response: str
 
