@@ -4,6 +4,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "Diyorbek_AI"
     APP_ENV : str = "development"
     GROQ_API_TOKEN : str
+    TAVILY_API_KEY: str
     DEBUG : bool = True
 
     DB_HOST: str = "localhost"
