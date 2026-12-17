@@ -3,6 +3,7 @@ import json
 from langchain_groq import ChatGroq
 from langchain_core.messages import SystemMessage , HumanMessage
 
+from backend.config.settings import settings
 from backend.agents.agent_state import AgentState
 from backend.schemas.integration import IntegrationDecision
 
@@ -13,7 +14,8 @@ class IntegrationAgent:
 
         self.llm = ChatGroq(
             model="llama-3.3-70b-versatile",
-            temperature=0
+            temperature=0,
+            api_key = settings.GROQ_API_TOKEN
         )
 
         self.system_prompt = """
@@ -36,41 +38,41 @@ class IntegrationAgent:
         Faqat JSON formatida javob ber.
         """
 
-def run(self,state: AgentState):
-    try:
-        current_message = state["messages"][-1]
+    def run(self,state: AgentState):
+        try:
+            current_message = state["messages"][-1]
 
-        if not isinstance(current_message, HumanMessage):
-            raise ValueError(
-                "IntegrationAgent user xabarini kutmoqda."
-            )
+            if not isinstance(current_message, HumanMessage):
+                raise ValueError(
+                    "IntegrationAgent user xabarini kutmoqda."
+                )
 
-        user_text = current_message.content
+            user_text = current_message.content
 
-        if not isinstance(user_text, str) or not user_text.strip():
-            raise ValueError("User xabari bo'sh bo'lishi mumkin emas.")
+            if not isinstance(user_text, str) or not user_text.strip():
+                raise ValueError("User xabari bo'sh bo'lishi mumkin emas.")
 
-        response = self.llm.invoke([
-            SystemMessage(content=self.system_prompt),
-            HumanMessage(content=f"""
-                       User so'rovi:
-                       {user_text}
+            response = self.llm.invoke([
+                SystemMessage(content=self.system_prompt),
+                HumanMessage(content=f"""
+                           User so'rovi:
+                           {user_text}
+    
+                           Faqat JSON formatida qaror chiqar.
+                       """)
+            ])
 
-                       Faqat JSON formatida qaror chiqar.
-                   """)
-        ])
+            decision_data = json.loads(response.content)
 
-        decision_data = json.loads(response.content)
+            decision = IntegrationDecision(**decision_data)
 
-        decision = IntegrationDecision(**decision_data)
+            return {
+                "agent_result": decision.model_dump_json(),
+                "error": None
+            }
 
-        return {
-            "agent_result": decision.model_dump_json(),
-            "error": None
-        }
-
-    except Exception as error:
-        return {
-            "agent_result": None,
-            "error": str(error)
-        }
+        except Exception as error:
+            return {
+                "agent_result": None,
+                "error": str(error)
+            }
