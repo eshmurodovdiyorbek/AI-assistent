@@ -1,5 +1,6 @@
 import json
 
+from typing import Any
 from langchain_groq import ChatGroq
 from langchain_core.messages import SystemMessage , HumanMessage
 
@@ -10,7 +11,10 @@ from backend.schemas.integration import IntegrationDecision
 
 class IntegrationAgent:
 
-    def __init__(self):
+    def __init__(
+        self,
+        integration_services: dict[str, Any]):
+        self.integration_services = integration_services
 
         self.llm = ChatGroq(
             model="llama-3.3-70b-versatile",
