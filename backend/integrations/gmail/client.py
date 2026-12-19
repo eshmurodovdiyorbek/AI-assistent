@@ -257,3 +257,6 @@ class GmailClient:
                 "removeLabelIds": remove_labels or []
             }
         )
+
+    async def close(self):
+        await self.client.aclose()
