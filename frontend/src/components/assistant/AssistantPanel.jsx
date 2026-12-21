@@ -1,5 +1,6 @@
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import CameraCapture from './CameraCapture'
 import './AssistantPanel.css'
 
 function RobotAvatar({ listening, thinking, speaking }) {
@@ -109,8 +110,10 @@ export default function AssistantPanel({
   speaking,
   thinking,
   onSpeak,
+  onImageCapture,
 }) {
   const bottomRef = useRef(null)
+  const [showCamera, setShowCamera] = useState(false)
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({
@@ -345,6 +348,17 @@ export default function AssistantPanel({
 
         </div>
 
+        {/* Kamera oynasi */}
+        {showCamera && (
+          <div className="camera-capture-panel">
+            <CameraCapture
+              onCapture={(imageFile) => {
+                onImageCapture?.(imageFile)
+              }}
+            />
+          </div>
+        )}
+
         {/* Matn kiritish */}
         <form
           className="composer"
@@ -363,6 +377,17 @@ export default function AssistantPanel({
             placeholder="Message Diyorbek AI..."
             aria-label="Message Diyorbek AI"
           />
+
+          <button
+            type="button"
+            className={`camera-button ${showCamera ? 'active' : ''}`}
+            onClick={() => setShowCamera((current) => !current)}
+            title={showCamera ? 'Close camera' : 'Open camera'}
+            aria-label={showCamera ? 'Close camera' : 'Open camera'}
+            aria-expanded={showCamera}
+          >
+            📷
+          </button>
 
           <button
             type="button"

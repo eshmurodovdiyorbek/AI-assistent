@@ -1210,3 +1210,50 @@
     animation: none !important;
   }
 }
+
+/* =========================================
+   CAMERA INTEGRATION
+========================================= */
+
+.camera-button {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  color: #d6e5fa;
+  background: #263b59;
+  cursor: pointer;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.camera-button:hover,
+.camera-button.active {
+  background: #3478ed;
+  box-shadow: 0 0 12px #3478ed55;
+}
+
+.camera-button:focus-visible {
+  outline: 2px solid #70bdff;
+  outline-offset: 3px;
+}
+
+.camera-capture-panel {
+  width: 100%;
+  margin: 0 0 12px;
+  display: flex;
+  justify-content: center;
+}
+
+.camera-capture-panel .camera-container {
+  width: 100%;
+  max-width: 500px;
+}
+
+@media (max-width: 760px) {
+  .camera-capture-panel {
+    padding: 0;
+  }
+}
