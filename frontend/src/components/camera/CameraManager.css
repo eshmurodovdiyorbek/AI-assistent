@@ -1,0 +1,219 @@
+
+.camera-manager {
+  min-width: 0;
+  min-height: 650px;
+  padding: 25px;
+  border: 1px solid #1d2c46;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 50% 0%, #102b5040, transparent 55%),
+    linear-gradient(145deg, #0d1728, #081321);
+  color: #eaf2ff;
+}
+
+.camera-manager-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.camera-back-button {
+  display: block;
+  margin-bottom: 15px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #7ebeff;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.camera-manager-header h1 {
+  margin: 0;
+  font-size: clamp(23px, 3vw, 31px);
+  letter-spacing: -0.8px;
+}
+
+.camera-manager-header p,
+.camera-section-header p {
+  margin: 8px 0 0;
+  color: #8599b5;
+  font-size: 12px;
+}
+
+.camera-add-button,
+.camera-empty-state button {
+  flex: none;
+  padding: 12px 17px;
+  border: 0;
+  border-radius: 9px;
+  background: #3478ed;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.camera-add-button:hover,
+.camera-empty-state button:hover {
+  background: #4a8cff;
+}
+
+.camera-add-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.camera-manager-error {
+  margin-bottom: 18px;
+  padding: 12px;
+  border: 1px solid #793d4c;
+  border-radius: 9px;
+  background: #4a202a;
+  color: #ffc1cb;
+  font-size: 12px;
+}
+
+.camera-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 32px;
+}
+
+.camera-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 17px;
+  border: 1px solid #233a57;
+  border-radius: 12px;
+  background: #102039;
+}
+
+.camera-stat-card span {
+  color: #8da2be;
+  font-size: 11px;
+}
+
+.camera-stat-card strong {
+  color: #edf5ff;
+  font-size: 25px;
+}
+
+.camera-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.camera-section-header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.camera-discover-button {
+  padding: 10px 13px;
+  border: 1px solid #325477;
+  border-radius: 9px;
+  background: #132d4b;
+  color: #a7d7ff;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.camera-discover-button:hover:not(:disabled) {
+  background: #1b4168;
+}
+
+.camera-discover-button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.camera-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.camera-empty-state {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  border: 1px dashed #314967;
+  border-radius: 15px;
+  background: #0c1b2e;
+  text-align: center;
+}
+
+.camera-empty-icon {
+  font-size: 42px;
+  opacity: 0.8;
+}
+
+.camera-empty-state h3 {
+  margin: 15px 0 7px;
+  font-size: 17px;
+}
+
+.camera-empty-state p {
+  max-width: 350px;
+  margin: 0 0 19px;
+  color: #8297b3;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 950px) {
+  .camera-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .camera-manager {
+    padding: 16px;
+  }
+
+  .camera-manager-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .camera-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .camera-add-button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .camera-stat-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .camera-stat-card {
+    padding: 12px;
+  }
+
+  .camera-stat-card strong {
+    font-size: 21px;
+  }
+
+  .camera-section-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
