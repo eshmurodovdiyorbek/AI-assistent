@@ -129,3 +129,4 @@ class LinkedInClient:
 
     async def close(self):
         await self.client.aclose()
+
