@@ -100,5 +100,86 @@ class WhatsAppClient:
             }
         )
 
+
+    async def send_template_message(
+        self,
+        to: str,
+        template_name: str,
+        language_code: str = "en_US",
+        components: list[dict] | None = None
+    ) -> dict:
+
+        if not to or not to.strip():
+            raise ValueError(
+                "Qabul qiluvchining telefon raqami kerak."
+            )
+
+        if not template_name or not template_name.strip():
+            raise ValueError(
+                "Xabar shabloni nomi kerak."
+            )
+
+        if not language_code or not language_code.strip():
+            raise ValueError(
+                "Shablon tili ko'rsatilishi kerak."
+            )
+
+        template_data = {
+            "name": template_name,
+            "language": {
+                "code": language_code
+            }
+        }
+
+        if components:
+            template_data["components"] = components
+
+        return await self._request(
+            method="POST",
+            endpoint=f"/{self.phone_number_id}/messages",
+            data={
+                "messaging_product": "whatsapp",
+                "to": to,
+                "type": "template",
+                "template": template_data
+            }
+        )
+
+    async def mark_as_read(
+            self,
+            message_id: str,
+    ) -> dict:
+
+        if not message_id or not message_id.strip():
+            raise ValueError(
+                "WhatsApp message ID mavjud emas."
+            )
+
+        return await self._request(
+            method="POST",
+            endpoint=f"/{self.phone_number_id}/messages/{message_id}s",
+            data={
+                "messaging_product": "whatsapp",
+                "status": "read",
+                "message_id": message_id
+            }
+        )
+
+
+    async def get_phone_number_info(self) -> dict:
+
+        return await self._request(
+            method="GET",
+            endpoint=f"/{self.phone_number_id}",
+            params={
+                "fields": (
+                    "id,"
+                    "verified_name,"
+                    "display_phone_number,"
+                    "quality_rating"
+                )
+            }
+        )
+
     async def close(self):
         await self.client.aclose()
