@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Sidebar from './components/sidebar/Sidebar'
 import AssistantPanel from './components/assistant/AssistantPanel'
+import CameraManager from './components/camera/CameraManager'
 import RightPanel from './components/dashboard/RightPanel'
 import './App.css'
 
@@ -32,6 +33,7 @@ function App() {
   const [listening, setListening] = useState(false)
   const [speaking, setSpeaking] = useState(false)
   const [thinking, setThinking] = useState(false)
+  const [selectedIntegration, setSelectedIntegration] = useState(null)
 
   // Kamera orqali olingan oxirgi rasm faylini saqlaymiz.
   // Backend endpoint tayyor bo‘lganda shu faylni API orqali yuboramiz.
@@ -53,7 +55,17 @@ function App() {
     ])
   }, [])
 
-  const title = pageTitles[activePage] || pageTitles.Chat
+  const title =
+    activePage === 'Integrations' && selectedIntegration === 'Camera'
+      ? ['Camera System', 'Connect and manage USB, phone, and IP cameras.']
+      : pageTitles[activePage] || pageTitles.Chat
+
+  const handleNavigation = useCallback((page) => {
+    setActivePage(page)
+    if (page !== 'Integrations') {
+      setSelectedIntegration(null)
+    }
+  }, [])
 
   useEffect(() => {
     return () => {
@@ -146,7 +158,7 @@ function App() {
             onSpeak={speak}
             onImageCapture={handleImageCapture}
           />
-          <RightPanel tasks={tasks} notes={notes} onNavigate={setActivePage} />
+          <RightPanel tasks={tasks} notes={notes} onNavigate={handleNavigation} />
         </div>
       )
     }
@@ -170,16 +182,63 @@ function App() {
       return <section className="wide-card empty-page"><div className="empty-icon">▦</div><h3>Your calendar</h3><p>Calendar events will appear here when calendar functionality is connected.</p><span className="coming-soon">Coming in a later stage</span></section>
     }
     if (activePage === 'Integrations') {
-      return <section className="integration-grid">
-        {['Google Calendar', 'Gmail', 'Telegram', 'Search'].map((name, index) => <div className="integration-card" key={name}><div className="integration-symbol">{['◷', '✉', '➤', '⌕'][index]}</div><div><h3>{name}</h3><p>Connect this service in a future backend stage.</p></div><span className="coming-soon">Not connected</span></div>)}
-      </section>
+      if (selectedIntegration === 'Camera') {
+        return (
+          <CameraManager
+            onBack={() => setSelectedIntegration(null)}
+          />
+        )
+      }
+
+      const integrations = [
+        { name: 'Google Calendar', icon: '◷' },
+        { name: 'Gmail', icon: '✉' },
+        { name: 'Telegram', icon: '➤' },
+        { name: 'Search', icon: '⌕' },
+      ]
+
+      return (
+        <section className="integration-grid">
+          {integrations.map((item) => (
+            <div className="integration-card" key={item.name}>
+              <div className="integration-symbol">{item.icon}</div>
+              <div>
+                <h3>{item.name}</h3>
+                <p>Connect this service in a future backend stage.</p>
+              </div>
+              <span className="coming-soon">Not connected</span>
+            </div>
+          ))}
+
+          <div
+            className="integration-card camera-integration-card"
+            role="button"
+            tabIndex={0}
+            style={{ cursor: 'pointer' }}
+            onClick={() => setSelectedIntegration('Camera')}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault()
+                setSelectedIntegration('Camera')
+              }
+            }}
+          >
+            <div className="integration-symbol">📷</div>
+            <div>
+              <h3>Camera System</h3>
+              <p>Manage USB, phone, and IP cameras in one place.</p>
+            </div>
+            <span className="coming-soon">Open Camera Manager →</span>
+          </div>
+        </section>
+      )
     }
     return <section className="wide-card settings-card"><h3>Preferences</h3><div className="setting-row"><div><strong>Appearance</strong><p>Dark navy theme</p></div><span className="setting-value">Dark</span></div><div className="setting-row"><div><strong>Assistant voice</strong><p>Browser speech synthesis</p></div><span className="setting-value">Available</span></div><div className="setting-row"><div><strong>Backend connection</strong><p>AI responses and persistent data</p></div><span className="status-pill">Not connected</span></div></section>
-  }, [activePage, messages, input, listening, speaking, thinking, tasks, notes, handleImageCapture])
+  }, [activePage, selectedIntegration, messages, input, listening, speaking, thinking, tasks, notes, handleImageCapture, handleNavigation])
 
   return (
     <div className="app-shell">
-      <Sidebar activePage={activePage} onNavigate={setActivePage} />
+      <Sidebar activePage={activePage} onNavigate={handleNavigation} />
       <main className="main-area">
         <header className="topbar">
           <div className="mobile-brand"><span className="brand-mark">✦</span> Diyorbek AI</div>
