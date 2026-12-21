@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Sidebar from './components/sidebar/Sidebar'
 import AssistantPanel from './components/assistant/AssistantPanel'
 import RightPanel from './components/dashboard/RightPanel'
@@ -32,6 +32,26 @@ function App() {
   const [listening, setListening] = useState(false)
   const [speaking, setSpeaking] = useState(false)
   const [thinking, setThinking] = useState(false)
+
+  // Kamera orqali olingan oxirgi rasm faylini saqlaymiz.
+  // Backend endpoint tayyor bo‘lganda shu faylni API orqali yuboramiz.
+  const capturedImageRef = useRef(null)
+
+  const handleImageCapture = useCallback((imageFile) => {
+    if (!imageFile) return
+
+    capturedImageRef.current = imageFile
+
+    setMessages((current) => [
+      ...current,
+      {
+        id: Date.now(),
+        role: 'user',
+        text: `📷 Rasm olindi: ${imageFile.name}. Hozircha rasm frontendda qabul qilindi; backendga yuborish keyingi bosqichda ulanadi.`,
+        time: 'Now',
+      },
+    ])
+  }, [])
 
   const title = pageTitles[activePage] || pageTitles.Chat
 
@@ -124,6 +144,7 @@ function App() {
             speaking={speaking}
             thinking={thinking}
             onSpeak={speak}
+            onImageCapture={handleImageCapture}
           />
           <RightPanel tasks={tasks} notes={notes} onNavigate={setActivePage} />
         </div>
@@ -154,7 +175,7 @@ function App() {
       </section>
     }
     return <section className="wide-card settings-card"><h3>Preferences</h3><div className="setting-row"><div><strong>Appearance</strong><p>Dark navy theme</p></div><span className="setting-value">Dark</span></div><div className="setting-row"><div><strong>Assistant voice</strong><p>Browser speech synthesis</p></div><span className="setting-value">Available</span></div><div className="setting-row"><div><strong>Backend connection</strong><p>AI responses and persistent data</p></div><span className="status-pill">Not connected</span></div></section>
-  }, [activePage, messages, input, listening, speaking, thinking, tasks, notes])
+  }, [activePage, messages, input, listening, speaking, thinking, tasks, notes, handleImageCapture])
 
   return (
     <div className="app-shell">
