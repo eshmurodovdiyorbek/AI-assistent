@@ -1,6 +1,6 @@
 
 import { useEffect, useRef, useState } from 'react'
-import CameraCapture from './CameraCapture'
+import CameraCapture from '../camera/CameraCapture'
 import './AssistantPanel.css'
 
 function RobotAvatar({ listening, thinking, speaking }) {

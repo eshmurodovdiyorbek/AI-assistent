@@ -223,7 +223,7 @@ function App() {
               }
             }}
           >
-            <div className="integration-symbol">📷</div>
+            <div className="integration-symbol">◉</div>
             <div>
               <h3>Camera System</h3>
               <p>Manage USB, phone, and IP cameras in one place.</p>

@@ -174,7 +174,7 @@ export default function CameraManager({ onBack }) {
         </article>
 
         <article className="camera-stat-card">
-          <span>Available Devices</span>
+          <span>Detected Local Cameras</span>
           <strong>{availableDevices.length}</strong>
         </article>
 
