@@ -41,7 +41,7 @@ class CameraService:
         camera_type: CameraType
     ) -> dict:
 
-        camera = await self.camera_manager.add_camera(
+        camera = self.camera_manager.add_camera(
             user_id=user_id,
             name=name,
             camera_type=camera_type
@@ -54,7 +54,7 @@ class CameraService:
         user_id: UUID
     ) -> list[dict]:
 
-        cameras = await self.camera_manager.get_user_cameras(
+        cameras = self.camera_manager.get_user_cameras(
             user_id=user_id
         )
 
@@ -66,7 +66,7 @@ class CameraService:
         camera_id: UUID
     ) -> dict:
 
-        camera = await self.camera_manager.get_camera(
+        camera = self.camera_manager.get_camera(
             user_id=user_id,
             camera_id=camera_id
         )
@@ -79,7 +79,7 @@ class CameraService:
         camera_id: UUID
     ) -> dict:
 
-        await self.camera_manager.get_camera(
+        self.camera_manager.get_camera(
             user_id=user_id,
             camera_id=camera_id
         )
@@ -100,7 +100,7 @@ class CameraService:
                 camera_id=camera_id
             )
 
-        await self.camera_manager.remove_camera(
+        result = self.camera_manager.remove_camera(
             user_id=user_id,
             camera_id=camera_id
         )
@@ -109,10 +109,7 @@ class CameraService:
             camera_id=camera_id
         )
 
-        return {
-            "message": "Kamera muvaffaqiyatli o'chirildi.",
-            "camera_id": str(camera_id)
-        }
+        return result
 
     async def start_stream(
         self,
@@ -120,7 +117,7 @@ class CameraService:
         camera_id: UUID
     ) -> dict:
 
-        await self.camera_manager.get_camera(
+        self.camera_manager.get_camera(
             user_id=user_id,
             camera_id=camera_id
         )
@@ -138,7 +135,7 @@ class CameraService:
         camera_id: UUID
     ) -> dict:
 
-        await self.camera_manager.get_camera(
+        self.camera_manager.get_camera(
             user_id=user_id,
             camera_id=camera_id
         )
@@ -156,7 +153,7 @@ class CameraService:
         camera_id: UUID
     ) -> dict:
 
-        await self.camera_manager.get_camera(
+        self.camera_manager.get_camera(
             user_id=user_id,
             camera_id=camera_id
         )
@@ -175,7 +172,7 @@ class CameraService:
         frame: np.ndarray
     ) -> dict | None:
 
-        await self.camera_manager.get_camera(
+        self.camera_manager.get_camera(
             user_id=user_id,
             camera_id=camera_id
         )
@@ -199,7 +196,6 @@ class CameraService:
             "detected_at": event.detected_at.isoformat(),
             "metadata": event.metadata
         }
-
 
     async def prepare_image(
         self,
