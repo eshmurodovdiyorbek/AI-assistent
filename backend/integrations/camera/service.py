@@ -9,6 +9,9 @@ from backend.integrations.camera.camera_manager import (
     CameraManager,
     CameraType
 )
+from backend.database.repositories.camera_event_repository import (
+    CameraEventRepository
+)
 from backend.integrations.camera.stream_manager import StreamManager
 from backend.integrations.camera.vision_analyzer import VisionAnalyzer
 
@@ -27,12 +30,14 @@ class CameraService:
         self,
         camera_manager: CameraManager,
         stream_manager: StreamManager,
-        vision_analyzer: VisionAnalyzer
+        vision_analyzer: VisionAnalyzer,
+        camera_event_repository: CameraEventRepository
     ):
 
         self.camera_manager = camera_manager
         self.stream_manager = stream_manager
         self.vision_analyzer = vision_analyzer
+        self.camera_event_repository = camera_event_repository
 
     async def add_camera(
         self,
@@ -166,10 +171,10 @@ class CameraService:
         return stream
 
     async def analyze_frame(
-        self,
-        user_id: UUID,
-        camera_id: UUID,
-        frame: np.ndarray
+            self,
+            user_id: UUID,
+            camera_id: UUID,
+            frame: np.ndarray
     ) -> dict | None:
 
         self.camera_manager.get_camera(
@@ -186,15 +191,28 @@ class CameraService:
         if event is None:
             return None
 
+        saved_event = self.camera_event_repository.create(
+            user_id=user_id,
+            event_data={
+                "id": event.id,
+                "camera_id": event.camera_id,
+                "event_type": event.event_type,
+                "description": event.description,
+                "confidence": event.confidence,
+                "event_metadata": event.metadata,
+                "detected_at": event.detected_at
+            }
+        )
+
         return {
-            "id": str(event.id),
-            "user_id": str(event.user_id),
-            "camera_id": str(event.camera_id),
-            "event_type": event.event_type,
-            "description": event.description,
-            "confidence": event.confidence,
-            "detected_at": event.detected_at.isoformat(),
-            "metadata": event.metadata
+            "id": str(saved_event.id),
+            "user_id": str(saved_event.user_id),
+            "camera_id": str(saved_event.camera_id),
+            "event_type": saved_event.event_type,
+            "description": saved_event.description,
+            "confidence": saved_event.confidence,
+            "detected_at": saved_event.detected_at.isoformat(),
+            "metadata": saved_event.event_metadata
         }
 
     async def prepare_image(
