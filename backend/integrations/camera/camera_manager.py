@@ -1,5 +1,7 @@
 from uuid import UUID
 from uuid import uuid4
+
+from backend.database.models.camera import Camera
 from backend.database.repositories.camera_repository import (
     CameraRepository
 )
@@ -86,29 +88,20 @@ class CameraManager:
                 f"{self.max_cameras_per_user} ta kamera ulashi mumkin."
             )
 
+        camera_id = uuid4()
+
         camera_data = {
+            "id": camera_id,
             "name": name,
             "camera_type": camera_type,
-            "stream_path": f"cameras/{user_id}/{UUID(int=0)}",
+            "stream_path": f"cameras/{user_id}/{camera_id}",
             "status": "pending"
         }
 
-        camera_id = uuid4()
-
-        camera_data["stream_path"] = (
-            f"cameras/{user_id}/{camera_id}"
-        )
-
-        from backend.database.models.camera import Camera
-
-        camera = Camera(
-            id=camera_id,
+        camera = self.camera_repository.create(
             user_id=user_id,
-            **camera_data
+            camera_data=camera_data
         )
-
-        self.camera_repository.db.add(camera)
-        self.camera_repository.db.flush()
 
         return self._serialize_camera(camera)
 
