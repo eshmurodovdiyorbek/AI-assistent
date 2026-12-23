@@ -1,6 +1,11 @@
-
+from uuid import UUID
 from fastapi import UploadFile
 from pathlib import Path
+
+from backend.integrations.camera.camera_manager import CameraManager
+from backend.integrations.camera.stream_manager import StreamManager
+from backend.integrations.camera.vision_analyzer import VisionAnalyzer
+
 
 
 class CameraService:
@@ -13,8 +18,29 @@ class CameraService:
         "image/webp"
     }
 
-    def __init__(self):
-        pass
+    def __init__(
+        self,
+        camera_manager: CameraManager,
+        stream_manager: StreamManager,
+        vision_analyzer: VisionAnalyzer
+    ):
+        self.camera = camera_manager
+        self.stream = stream_manager
+        self.vision = vision_analyzer
+
+
+    async def add_camera(self,user_id: UUID,name:str,camera_type: str) -> dict:
+        camera = await self.camera_manager.add_camera(
+            user_id=user_id,
+            name=name,
+            camera_type=camera_type
+        )
+
+        return camera
+
+    async def get_user_camera(self,user_id: UUID) -> list[dict]:
+        cameras = await self.camera_manager.get_user_cameras(user_id=user_id)
+        return cameras
 
     async def prepare_image(
         self,
