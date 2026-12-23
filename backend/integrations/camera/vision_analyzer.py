@@ -45,7 +45,7 @@ class VisionAnalyzer:
 
         self.confidence_threshold = confidence_threshold
         self.frame_interval_seconds = frame_interval_seconds
-        self._background_subtractors = {},
+        self._background_subtractors = {}
         self._frame_counts = {}
         self._last_analysis_times = {}
 
