@@ -12,7 +12,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from backend.database.base import Base
+from backend.database.connection import Base
 
 
 class Camera(Base):

@@ -9,3 +9,4 @@ from backend.database.models.notification import Notification
 from backend.database.models.automation import Automation
 from backend.database.models.chat_message import ChatMessage
 from backend.database.models.memory import Memory
+from backend.database.models.camera import Camera
