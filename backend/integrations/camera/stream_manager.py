@@ -70,7 +70,7 @@ class StreamManager:
         camera_id: UUID
     ) -> dict:
 
-        camera = await self.camera_manager.get_camera(
+        camera =  self.camera_manager.get_camera(
             user_id=user_id,
             camera_id=camera_id
         )
