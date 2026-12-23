@@ -1,12 +1,16 @@
-from uuid import UUID
-from fastapi import UploadFile
-from pathlib import Path
-from typing import Any
 
-from backend.integrations.camera.camera_manager import CameraManager
+from uuid import UUID
+from pathlib import Path
+
+import numpy as np
+from fastapi import UploadFile
+
+from backend.integrations.camera.camera_manager import (
+    CameraManager,
+    CameraType
+)
 from backend.integrations.camera.stream_manager import StreamManager
 from backend.integrations.camera.vision_analyzer import VisionAnalyzer
-
 
 
 class CameraService:
@@ -25,12 +29,18 @@ class CameraService:
         stream_manager: StreamManager,
         vision_analyzer: VisionAnalyzer
     ):
-        self.camera = camera_manager
-        self.stream = stream_manager
-        self.vision = vision_analyzer
 
+        self.camera_manager = camera_manager
+        self.stream_manager = stream_manager
+        self.vision_analyzer = vision_analyzer
 
-    async def add_camera(self,user_id: UUID,name:str,camera_type: str) -> dict:
+    async def add_camera(
+        self,
+        user_id: UUID,
+        name: str,
+        camera_type: CameraType
+    ) -> dict:
+
         camera = await self.camera_manager.add_camera(
             user_id=user_id,
             name=name,
@@ -39,11 +49,23 @@ class CameraService:
 
         return camera
 
-    async def get_user_camera(self,user_id: UUID) -> list[dict]:
-        cameras = await self.camera_manager.get_user_cameras(user_id=user_id)
+    async def get_user_cameras(
+        self,
+        user_id: UUID
+    ) -> list[dict]:
+
+        cameras = await self.camera_manager.get_user_cameras(
+            user_id=user_id
+        )
+
         return cameras
 
-    async def get_camera(self,user_id: UUID,camera_id: UUID) -> dict:
+    async def get_camera(
+        self,
+        user_id: UUID,
+        camera_id: UUID
+    ) -> dict:
+
         camera = await self.camera_manager.get_camera(
             user_id=user_id,
             camera_id=camera_id
@@ -51,7 +73,12 @@ class CameraService:
 
         return camera
 
-    async def remove_camera(self,user_id: UUID,camera_id: UUID) -> dict:
+    async def remove_camera(
+        self,
+        user_id: UUID,
+        camera_id: UUID
+    ) -> dict:
+
         await self.camera_manager.get_camera(
             user_id=user_id,
             camera_id=camera_id
@@ -63,26 +90,36 @@ class CameraService:
                 camera_id=camera_id
             )
 
-            if stream["status"] in {"starting","live"}:
-                await self.stream_manager.stop_stream(
-                    user_id=user_id,
-                    camera_id=camera_id
-                )
         except ValueError:
-            pass
+            stream = None
+
+        if stream and stream["status"] in {"starting", "live"}:
+
+            await self.stream_manager.stop_stream(
+                user_id=user_id,
+                camera_id=camera_id
+            )
 
         await self.camera_manager.remove_camera(
             user_id=user_id,
             camera_id=camera_id
         )
 
-        self.vision_analyzer.clear_camera_state(camera_id)
+        self.vision_analyzer.clear_camera_state(
+            camera_id=camera_id
+        )
+
         return {
-            "message": "Kamera mavuffaqiyatli o`chirildi",
+            "message": "Kamera muvaffaqiyatli o'chirildi.",
             "camera_id": str(camera_id)
         }
 
-    async def start_stream(self,user_id: UUID,camera_id: UUID) -> dict:
+    async def start_stream(
+        self,
+        user_id: UUID,
+        camera_id: UUID
+    ) -> dict:
+
         await self.camera_manager.get_camera(
             user_id=user_id,
             camera_id=camera_id
@@ -95,16 +132,49 @@ class CameraService:
 
         return stream
 
-    async def stop_stream(self,user_id: UUID,camera_id: UUID) -> dict:
+    async def stop_stream(
+        self,
+        user_id: UUID,
+        camera_id: UUID
+    ) -> dict:
 
-        stream  = await self.camera_manager.stop_stream(
+        await self.camera_manager.get_camera(
+            user_id=user_id,
+            camera_id=camera_id
+        )
+
+        stream = await self.stream_manager.stop_stream(
             user_id=user_id,
             camera_id=camera_id
         )
 
         return stream
 
-    async def analyze_frame(self,user_id: UUID,camera_id: UUID,frame: Any) -> dict | None:
+    async def get_stream(
+        self,
+        user_id: UUID,
+        camera_id: UUID
+    ) -> dict:
+
+        await self.camera_manager.get_camera(
+            user_id=user_id,
+            camera_id=camera_id
+        )
+
+        stream = await self.stream_manager.get_stream(
+            user_id=user_id,
+            camera_id=camera_id
+        )
+
+        return stream
+
+    async def analyze_frame(
+        self,
+        user_id: UUID,
+        camera_id: UUID,
+        frame: np.ndarray
+    ) -> dict | None:
+
         await self.camera_manager.get_camera(
             user_id=user_id,
             camera_id=camera_id
@@ -130,19 +200,7 @@ class CameraService:
             "metadata": event.metadata
         }
 
-    async def get_stream(self,user_id:UUID,camera_id: UUID) -> dict:
 
-        await self.camera_manager.get_camera(
-            user_id=user_id,
-            camera_id=camera_id
-        )
-
-        stream = await self.stream_manager.get_stream(
-            user_id=user_id,
-            camara_id=camera_id
-        )
-
-        return stream
     async def prepare_image(
         self,
         image: UploadFile
