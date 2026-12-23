@@ -10,7 +10,7 @@ from sqlalchemy import (
     Uuid,
     func
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.database.connection import Base
 
@@ -66,3 +66,11 @@ class Camera(Base):
         onupdate=func.now(),
         nullable=False
     )
+
+
+    events: Mapped[list["CameraEvent"]] = relationship(
+        back_populates="camera",
+        cascade="all, delete-orphan",
+        passive_deletes=True
+    )
+

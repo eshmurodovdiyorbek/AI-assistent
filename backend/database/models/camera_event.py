@@ -13,7 +13,7 @@ from sqlalchemy import (
     JSON,
     func
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.database.connection import Base
 
@@ -69,4 +69,8 @@ class CameraEvent(Base):
         server_default=func.now(),
         nullable=False,
         index=True
+    )
+
+    camera: Mapped["Camera"] = relationship(
+        back_populates="events"
     )
