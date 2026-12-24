@@ -14,6 +14,8 @@ class AgentState(TypedDict):
 
     agent_result: str | None
 
+    memory_context: str | None
+
     final_response: str
 
     error: str | None
