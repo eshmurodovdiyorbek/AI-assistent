@@ -60,6 +60,7 @@ class AssistantService:
             "messages": messages,
             "current_agent": "",
             "agent_plan": [],
+            "agent_results": [],
             "current_agent_index": 0,
             "agent_result": "",
             "final_response": "",

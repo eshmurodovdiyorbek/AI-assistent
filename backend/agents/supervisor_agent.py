@@ -246,6 +246,7 @@ class SupervisorAgent:
 
         return {
             "agent_plan": agent_plan,
+            "agent_results": [],
             "current_agent": agent_plan[0],
             "current_agent_index": 0,
             "agent_result": None,
