@@ -96,6 +96,7 @@ class ConversationAgent:
 
 
             memory_context = state.get("memory_context")
+            agent_results = state.get("agent_results", [])
 
             llm_messages = [
                 SystemMessage(content=self.system_prompt)
@@ -104,11 +105,15 @@ class ConversationAgent:
             agent_result = state.get("agent_result")
 
             if agent_result:
+
+                results_text = "\n".join(
+                    agent_results
+                )
                 llm_messages.append(
                     SystemMessage(
                         content=(
                             "MAXSUS AGENT BAJARGAN ISH NATIJASI:\n"
-                            f"{agent_result}\n\n"
+                            f"{results_text}\n\n"
                             "Foydalanuvchiga shu natijani tushunarli qilib "
                             "yetkaz. Natijada bo'lmagan ishni bajarildi deb aytma."
                         )

@@ -294,10 +294,10 @@ class SupervisorAgent:
         return sync_node
 
     def _prepare_agent_result(
-        self,
-        agent_name: str,
-        result: dict,
-        state: AgentState
+            self,
+            agent_name: str,
+            result: dict,
+            state: AgentState
     ) -> dict:
 
         if not isinstance(result, dict):
@@ -305,43 +305,21 @@ class SupervisorAgent:
                 f"{agent_name} agent noto'g'ri natija qaytardi."
             )
 
-
-        if agent_name == "memory":
-
-            update = {
-                "agent_result": result.get("agent_result"),
-                "memory_context": result.get("memory_context"),
-                "error": result.get("error")
-            }
-
-        elif agent_name == "conversation":
-
-            update = {
-                "messages": result.get("messages", []),
-                "agent_result": result.get("agent_result"),
-                "final_response": result.get("final_response"),
-                "error": result.get("error")
-            }
-
-        else:
-
-            update = {
-                "agent_result": result.get("agent_result"),
-                "error": result.get("error")
-            }
-
+        agent_results = list(
+            state.get("agent_results", [])
+        )
 
         current_index = state.get(
             "current_agent_index",
             0
         )
 
-        next_index = current_index + 1
-
         agent_plan = state.get(
             "agent_plan",
             []
         )
+
+        next_index = current_index + 1
 
         next_agent = (
             agent_plan[next_index]
@@ -349,6 +327,51 @@ class SupervisorAgent:
             else None
         )
 
+        if result.get("error"):
+            return {
+                "error": result["error"],
+                "agent_results": agent_results,
+                "current_agent_index": next_index,
+                "current_agent": None
+            }
+
+        agent_result = result.get("agent_result")
+
+        if (
+                agent_name not in {"memory", "conversation"}
+                and isinstance(agent_result, str)
+                and agent_result.strip()
+        ):
+            agent_results.append(
+                f"{agent_name}: {agent_result.strip()}"
+            )
+
+        if agent_name == "memory":
+
+            update = {
+                "agent_result": result.get("agent_result"),
+                "memory_context": result.get("memory_context"),
+                "error": None
+            }
+
+
+        elif agent_name == "conversation":
+
+            update = {
+                "messages": result.get("messages", []),
+                "agent_result": result.get("agent_result"),
+                "final_response": result.get("final_response"),
+                "error": None
+            }
+
+        else:
+
+            update = {
+                "agent_result": agent_result,
+                "error": None
+            }
+
+        update["agent_results"] = agent_results
         update["current_agent_index"] = next_index
         update["current_agent"] = next_agent
 
