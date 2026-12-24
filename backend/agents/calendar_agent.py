@@ -5,8 +5,9 @@ from typing import Literal
 from pydantic import BaseModel,Field
 
 from langchain_groq import ChatGroq
-from langchain_core.messages import SystemMessage , HumanMessage
+from langchain_core.messages import SystemMessage , HumanMessag
 
+from backend.config.settings import settings
 from backend.agents.agent_state import AgentState
 from backend.services.calendar_service import CalendarService
 from backend.schemas.calendar import CalendarEventCreateRequest,CalendarEventUpdateRequest
@@ -54,6 +55,7 @@ class CalendarAgent:
         self.llm = ChatGroq(
             model="llama-3.3-70b-versatile",
             temperature=0,
+            api_key=settings.GROQ_API_TOKEN,
         )
         self.calendar_llm = self.llm.with_structured_output(
             CalendarDecision
