@@ -7,6 +7,7 @@ from langchain_core.messages import SystemMessage, HumanMessage
 
 from backend.agents.agent_state import AgentState
 from backend.integrations.camera.service import CameraService
+from backend.config.settings import settings
 
 
 class CameraDecision(BaseModel):
@@ -54,7 +55,8 @@ class CameraAgent:
 
         self.llm = ChatGroq(
             model="llama-3.3-70b-versatile",
-            temperature=0
+            temperature=0,
+            api_key=settings.GROQ_API_TOKEN
         )
 
         self.camera_llm = self.llm.with_structured_output(
