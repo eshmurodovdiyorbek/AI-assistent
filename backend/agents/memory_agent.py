@@ -1,12 +1,63 @@
-import json
+
+from typing import Literal
 from uuid import UUID
 
+from pydantic import BaseModel, Field
 from langchain_groq import ChatGroq
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import (
+    SystemMessage,
+    HumanMessage
+)
 
 from backend.config.settings import settings
 from backend.agents.agent_state import AgentState
 from backend.services.memory_service import MemoryService
+
+
+MemoryType = Literal[
+    "fact",
+    "preference",
+    "goal",
+    "project",
+    "learning",
+    "activity"
+]
+
+
+class MemoryDecision(BaseModel):
+
+    action: Literal[
+        "save",
+        "update",
+        "search",
+        "none"
+    ] = Field(
+        description="Bajariladigan xotira amali"
+    )
+
+    content: str | None = Field(
+        default=None,
+        max_length=2000,
+        description="Saqlanadigan yoki yangilanadigan xotira"
+    )
+
+    memory_type: MemoryType | None = Field(
+        default=None,
+        description="Xotiraning turi"
+    )
+
+    memory_id: UUID | None = Field(
+        default=None,
+        description="Yangilanadigan xotiraning ID raqami"
+    )
+
+    relevant_memory_ids: list[UUID] = Field(
+        default_factory=list,
+        description=(
+            "Foydalanuvchining hozirgi xabariga "
+            "tegishli mavjud xotiralarning ID raqamlari"
+        )
+    )
 
 
 class MemoryAgent:
@@ -24,86 +75,78 @@ class MemoryAgent:
             api_key=settings.GROQ_API_TOKEN
         )
 
+        self.memory_llm = self.llm.with_structured_output(
+            MemoryDecision
+        )
+
         self.system_prompt = """
         Sen Diyorbek AI tizimining MemoryAgent agentisan.
 
-        Sening vazifang user xabarlarini tahlil qilish,
-        muhim ma'lumotlarni xotiraga saqlash va kerakli
-        xotiralarni topish.
+        Sening vazifang foydalanuvchining muhim
+        ma'lumotlarini xotirada saqlash, yangilash
+        va kerakli paytda topish.
 
         ASOSIY QOIDALAR:
 
         1. Har bir xabarni xotiraga saqlama.
-        2. Faqat kelajakda userga foydasi tegadigan
-           muhim ma'lumotlarni saqla.
-        3. Userning maqsadlari, loyihalari, afzalliklari,
-           o'rganayotgan mavzulari va muhim faoliyatlarini
-           saqlash mumkin.
-        4. Oddiy salomlashish, "sen kimsan?",
-           "nimalar qila olasan?" kabi savollarni saqlama.
-        5. Umumiy bilimga oid oddiy savollarni saqlama.
-        6. User bir mavzuni qayta-qayta so'rasa,
-           kelajakda kerak bo'lishi mumkin bo'lgan
-           muhim tushuntirishni saqlash mumkin.
-        7. Mavjud xotira bilan bir xil ma'lumotni
-           qayta saqlama. Kerak bo'lsa, eski xotirani yangila.
-        8. User oldingi ma'lumotni eslashni so'rasa,
-           mavjud xotiralardan qidir.
-        9. User aytmagan ma'lumotni o'zingdan qo'shma.
+        2. Faqat kelajakda foydalanuvchiga kerak
+           bo'lishi mumkin bo'lgan muhim ma'lumotlarni saqla.
+        3. Foydalanuvchining loyihalari, maqsadlari,
+           afzalliklari va o'rganayotgan mavzularini saqlash mumkin.
+        4. Oddiy salomlashish va umumiy savollarni saqlama.
+        5. Mavjud xotirani takroran saqlama.
+        6. Ma'lumot o'zgargan bo'lsa, eski xotirani yangila.
+        7. Foydalanuvchi oldingi ma'lumotni so'rasa,
+           tegishli xotiralarni qidir.
+        8. Hozirgi suhbatga aloqador eski xotiralarni
+           relevant_memory_ids ichida ko'rsat.
+        9. Parol, API token va maxfiy kalitlarni saqlama.
+        10. Foydalanuvchi aytmagan ma'lumotni to'qib chiqarma.
 
-        MEMORY TYPE qiymatlari:
-        fact, preference, goal, project, learning, activity
+        MEMORY TYPE:
 
-        Faqat quyidagi JSON formatida javob ber:
+        fact - muhim faktlar
+        preference - foydalanuvchi afzalliklari
+        goal - maqsadlar
+        project - loyihalar
+        learning - o'rganayotgan mavzular
+        activity - muhim faoliyatlar
 
-        {
-            "action": "save",
-            "content": "Saqlanadigan muhim ma'lumot",
-            "memory_type": "fact",
-            "memory_id": null
-        }
+        ACTION:
 
-        Yoki yangilash uchun:
+        save - yangi muhim xotira saqlash.
+        update - mavjud xotirani yangilash.
+        search - kerakli xotirani qidirish.
+        none - xotira bilan bog'liq amal yo'q.
 
-        {
-            "action": "update",
-            "content": "Yangilangan ma'lumot",
-            "memory_type": "fact",
-            "memory_id": "mavjud xotira UUID"
-        }
+        relevant_memory_ids orqali aynan hozirgi
+        xabarga aloqador mavjud xotiralarni tanla.
 
-        Yoki xotiradan qidirish uchun:
-
-        {
-            "action": "search",
-            "content": "",
-            "memory_type": "",
-            "memory_id": null
-        }
-
-        Yoki xotiraga aloqasi bo'lmasa:
-
-        {
-            "action": "none",
-            "content": "",
-            "memory_type": "",
-            "memory_id": null
-        }
-
-        Faqat JSON qaytar. Boshqa izoh yozma.
+        Boshqa foydalanuvchining ma'lumotlaridan
+        hech qachon foydalanma.
         """
 
-    def run(self, state: AgentState):
+    def run(
+        self,
+        state: AgentState
+    ) -> dict:
 
         try:
 
             user_id = state["user_id"]
 
-            current_message = state["messages"][-1]
+            messages = state.get("messages", [])
+
+            if not messages:
+                raise ValueError(
+                    "Foydalanuvchi xabari mavjud emas."
+                )
+
+            current_message = messages[-1]
 
             if not isinstance(current_message, HumanMessage):
                 raise ValueError(
-                    "MemoryAgent user xabarini kutmoqda."
+                    "MemoryAgent foydalanuvchi xabarini kutmoqda."
                 )
 
             user_text = current_message.content
@@ -113,122 +156,153 @@ class MemoryAgent:
                     "Faqat matnli xabarlar qo'llab-quvvatlanadi."
                 )
 
+            if not user_text.strip():
+                raise ValueError(
+                    "Foydalanuvchi xabari bo'sh."
+                )
+
+
             memories = self.memory_service.get_all_memories(
                 user_id=user_id
             )
 
-            memories_context = []
 
-            for memory in memories:
-                memories_context.append({
+            memories = memories[:50]
+
+            memories_context = [
+                {
                     "id": str(memory.id),
                     "content": memory.content,
                     "memory_type": memory.memory_type
-                })
+                }
+                for memory in memories
+            ]
+
 
             analysis_prompt = f"""
-            USER XABARI:
+            FOYDALANUVCHI XABARI:
+
             {user_text}
 
-            USERNING MAVJUD XOTIRALARI:
-            {json.dumps(memories_context, ensure_ascii=False)}
+            MAVJUD XOTIRALAR:
 
-            Yuqoridagi ma'lumotlarni tahlil qil.
+            {memories_context}
 
-            Agar yangi muhim ma'lumot bo'lsa save qil.
-            Agar mavjud xotirani yangilash kerak bo'lsa update qil.
-            Agar user oldingi ma'lumotni so'rasa search qil.
-            Agar xotiraga aloqasi bo'lmasa none qil.
+            Vazifang:
 
-            Faqat belgilangan JSON formatida javob ber.
+            1. Xabar muhim yangi ma'lumotmi, aniqlagin.
+            2. Mavjud ma'lumot o'zgargan bo'lsa,
+               tegishli memory_id bilan update tanla.
+            3. Foydalanuvchi oldingi ma'lumotni so'rasa,
+               search tanla.
+            4. Kerakli mavjud xotiralarni
+               relevant_memory_ids ichida ko'rsat.
+            5. Xotiraga aloqasi bo'lmasa none tanla.
+
+            Bir xil ma'lumotni qayta saqlama.
+            Faqat mavjud xotiralarning haqiqiy ID raqamlaridan foydalan.
             """
 
-            response = self.llm.invoke([
-                HumanMessage(content=self.system_prompt),
+
+            decision = self.memory_llm.invoke([
+                SystemMessage(content=self.system_prompt),
                 HumanMessage(content=analysis_prompt)
             ])
 
-            ai_result = response.content
 
-            if not isinstance(ai_result, str):
-                raise ValueError(
-                    "MemoryAgent AI javobi matn ko'rinishida emas."
+            memory_by_id = {
+                memory.id: memory
+                for memory in memories
+            }
+
+            relevant_memories = []
+
+            for memory_id in decision.relevant_memory_ids:
+
+                memory = memory_by_id.get(memory_id)
+
+                if memory is not None:
+                    relevant_memories.append(memory)
+
+            memory_context = "\n".join(
+                f"- {memory.content}"
+                for memory in relevant_memories
+            )
+
+
+            if decision.action == "save":
+
+                content = (
+                    decision.content.strip()
+                    if decision.content
+                    else ""
                 )
 
-            ai_result = ai_result.strip()
-
-            if ai_result.startswith("```"):
-                ai_result = ai_result.replace("```json", "", 1)
-                ai_result = ai_result.replace("```", "").strip()
-
-            decision = json.loads(ai_result)
-
-            action = decision.get("action")
-
-
-            if action == "save":
-
-                content = decision.get("content")
-                memory_type = decision.get("memory_type")
-
-                allowed_types = [
-                    "fact",
-                    "preference",
-                    "goal",
-                    "project",
-                    "learning",
-                    "activity"
-                ]
-
-                if not content or memory_type not in allowed_types:
+                if not content or not decision.memory_type:
                     raise ValueError(
                         "Saqlanadigan xotira ma'lumotlari noto'g'ri."
                     )
 
+
+                normalized_content = content.casefold()
+
+                existing_contents = {
+                    memory.content.strip().casefold()
+                    for memory in memories
+                }
+
+                if normalized_content in existing_contents:
+
+                    return {
+                        "agent_result": "Bu xotira avval saqlangan.",
+                        "memory_context": memory_context,
+                        "error": None
+                    }
+
                 memory = self.memory_service.create_memory(
                     user_id=user_id,
                     content=content,
-                    memory_type=memory_type
+                    memory_type=decision.memory_type
                 )
 
                 return {
                     "agent_result": (
                         f"Yangi xotira saqlandi: {memory.content}"
                     ),
+                    "memory_context": memory_context,
                     "error": None
                 }
 
-            elif action == "update":
 
-                content = decision.get("content")
-                memory_type = decision.get("memory_type")
-                memory_id = decision.get("memory_id")
+            if decision.action == "update":
 
-                allowed_types = [
-                    "fact",
-                    "preference",
-                    "goal",
-                    "project",
-                    "learning",
-                    "activity"
-                ]
+                if not decision.memory_id:
+                    raise ValueError(
+                        "Yangilanadigan xotira ID si mavjud emas."
+                    )
 
-                if not content or memory_type not in allowed_types:
+                if decision.memory_id not in memory_by_id:
+                    raise ValueError(
+                        "Yangilanadigan xotira topilmadi."
+                    )
+
+                content = (
+                    decision.content.strip()
+                    if decision.content
+                    else ""
+                )
+
+                if not content or not decision.memory_type:
                     raise ValueError(
                         "Yangilanadigan xotira ma'lumotlari noto'g'ri."
                     )
 
-                if not memory_id:
-                    raise ValueError(
-                        "Yangilanadigan xotira ID si ko'rsatilmagan."
-                    )
-
                 memory = self.memory_service.update_memory(
-                    memory_id=UUID(memory_id),
+                    memory_id=decision.memory_id,
                     user_id=user_id,
                     update_data={
                         "content": content,
-                        "memory_type": memory_type
+                        "memory_type": decision.memory_type
                     }
                 )
 
@@ -236,53 +310,48 @@ class MemoryAgent:
                     "agent_result": (
                         f"Xotira yangilandi: {memory.content}"
                     ),
+                    "memory_context": memory_context,
                     "error": None
                 }
 
-            elif action == "search":
 
-                if not memories:
+            if decision.action == "search":
+
+                if not relevant_memories:
 
                     return {
                         "agent_result": (
-                            "Hozircha user haqida saqlangan "
-                            "xotira mavjud emas."
+                            "So'ralgan ma'lumotga mos xotira topilmadi."
                         ),
+                        "memory_context": None,
                         "error": None
                     }
 
-                memories_text = []
-
-                for memory in memories:
-
-                    memories_text.append(
-                        f"- {memory.content}"
-                    )
-
                 return {
                     "agent_result": (
-                        "Userning saqlangan xotiralari:\n"
-                        + "\n".join(memories_text)
+                        "Kerakli xotiralar topildi."
                     ),
+                    "memory_context": memory_context,
                     "error": None
                 }
 
-            elif action == "none":
+
+            if decision.action == "none":
 
                 return {
                     "agent_result": None,
+                    "memory_context": memory_context or None,
                     "error": None
                 }
 
-            else:
-
-                raise ValueError(
-                    "MemoryAgent noma'lum qaror qaytardi."
-                )
+            raise ValueError(
+                "MemoryAgent noma'lum qaror qaytardi."
+            )
 
         except Exception as error:
 
             return {
                 "agent_result": None,
+                "memory_context": None,
                 "error": str(error)
             }
