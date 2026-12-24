@@ -1,4 +1,3 @@
-
 import json
 
 from langchain_groq import ChatGroq
@@ -10,7 +9,7 @@ from langchain_core.messages import (
 
 from backend.agents.agent_state import AgentState
 from backend.services.search_service import SearchService
-
+from backend.config.settings import settings
 
 class SearchAgent:
 
@@ -20,7 +19,8 @@ class SearchAgent:
 
         self.llm = ChatGroq(
             model="llama-3.3-70b-versatile",
-            temperature=0
+            temperature=0,
+            api_key=settings.GROQ_API_TOKEN
         )
 
         self.system_prompt = """
