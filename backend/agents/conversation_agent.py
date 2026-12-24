@@ -1,4 +1,3 @@
-
 from uuid import UUID
 
 from langchain_groq import ChatGroq
@@ -98,10 +97,23 @@ class ConversationAgent:
 
             memory_context = state.get("memory_context")
 
-
             llm_messages = [
                 SystemMessage(content=self.system_prompt)
             ]
+
+            agent_result = state.get("agent_result")
+
+            if agent_result:
+                llm_messages.append(
+                    SystemMessage(
+                        content=(
+                            "MAXSUS AGENT BAJARGAN ISH NATIJASI:\n"
+                            f"{agent_result}\n\n"
+                            "Foydalanuvchiga shu natijani tushunarli qilib "
+                            "yetkaz. Natijada bo'lmagan ishni bajarildi deb aytma."
+                        )
+                    )
+                )
 
             if memory_context:
 
