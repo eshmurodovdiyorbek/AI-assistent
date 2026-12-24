@@ -10,7 +10,7 @@ class AssistantChatRequest(BaseModel):
         max_length=10000,
     )
 
-    conversation_id : UUID
+    conversation_id : UUID | None
 
 class AssistantChatResponse(BaseModel):
     conversation_id: UUID
