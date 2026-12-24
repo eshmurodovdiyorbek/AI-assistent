@@ -1,4 +1,3 @@
-
 from uuid import UUID
 from typing import Literal
 
@@ -7,6 +6,7 @@ from pydantic import BaseModel, Field
 from langchain_groq import ChatGroq
 from langchain_core.messages import SystemMessage, HumanMessage
 
+from backend.config.settings import settings
 from backend.agents.agent_state import AgentState
 from backend.services.note_service import NoteService
 from backend.schemas.note import NoteCreateRequest, NoteUpdateRequest
@@ -42,6 +42,7 @@ class NoteAgent:
         self.llm = ChatGroq(
             model="llama-3.3-70b-versatile",
             temperature=0,
+            api_key=settings.GROQ_API_TOKEN
         )
 
         self.note_llm = self.llm.with_structured_output(
