@@ -1,10 +1,10 @@
-
 import json
 from uuid import UUID
 
 from langchain_groq import ChatGroq
 from langchain_core.messages import HumanMessage
 
+from backend.config.settings import settings
 from backend.agents.agent_state import AgentState
 from backend.services.memory_service import MemoryService
 
@@ -20,7 +20,8 @@ class MemoryAgent:
 
         self.llm = ChatGroq(
             model="llama-3.3-70b-versatile",
-            temperature=0
+            temperature=0,
+            api_key=settings.GROQ_API_TOKEN
         )
 
         self.system_prompt = """
