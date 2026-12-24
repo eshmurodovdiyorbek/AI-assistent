@@ -5,6 +5,7 @@ from langchain_core.messages import (
     AIMessage
 )
 
+from backend.config.settings import settings
 from backend.agents.agent_state import AgentState
 from backend.services.conversation_service import ConversationService
 from backend.services.chat_message_service import ChatMessageService
@@ -23,7 +24,8 @@ class ConversationAgent:
 
         self.llm = ChatGroq(
             model="llama-3.3-70b-versatile",
-            temperature=0
+            temperature=0,
+            api_key=settings.GROQ_API_TOKEN
         )
 
         self.system_prompt = """
