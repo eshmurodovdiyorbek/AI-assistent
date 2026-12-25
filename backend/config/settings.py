@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 30
 
+    ESKIZ_EMAIL: str | None = None
+    ESKIZ_PASSWORD: str | None = None
+    ESKIZ_SENDER: str = "4546"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
