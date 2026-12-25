@@ -83,6 +83,42 @@ class AuthService:
 
         return new_user
 
+    def verify_phone(
+            self,
+            user_id: UUID,
+            code: str
+    ) -> bool:
+
+        user = self.user_repository.get_by_id(
+            user_id=user_id
+        )
+
+        if user is None:
+            raise ValueError("User not found")
+
+        if user.phone_verified:
+            raise ValueError("Phone number is already verified")
+
+        is_verified = self.otp_service.verify_otp(
+            user_id=user_id,
+            code=code
+        )
+
+        if not is_verified:
+            raise ValueError("Phone verification failed")
+
+        user.phone_verified = True
+
+        try:
+            self.db.commit()
+            self.db.refresh(user)
+
+        except Exception:
+            self.db.rollback()
+            raise
+
+        return True
+
     def login(self, login_data: LoginRequest) -> TokenResponse:
 
         user = self.user_repository.get_by_phone(
