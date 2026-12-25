@@ -11,3 +11,4 @@ from backend.database.models.chat_message import ChatMessage
 from backend.database.models.memory import Memory
 from backend.database.models.camera import Camera
 from backend.database.models.camera_event import CameraEvent
+from backend.database.models.otp import OTP
