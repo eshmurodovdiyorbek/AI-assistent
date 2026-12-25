@@ -1,15 +1,19 @@
 from uuid import UUID
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
+
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
+
 from datetime import datetime, timedelta,timezone
+
 from backend.config.settings import settings
 from backend.schemas.auth import RegisterRequest
 from backend.database.repositories.user_repository import UserRepository
 from backend.database.repositories.session_repository import SessionRepository
 from backend.services.token_service import TokenService
 from backend.schemas.auth import LoginRequest,TokenResponse
+from backend.services.otp_service import OTPService
 
 class AuthService:
     def __init__(
@@ -18,14 +22,16 @@ class AuthService:
     user_repository: UserRepository,
     session_repository: SessionRepository,
     token_service: TokenService,
+    otp_service: OTPService
     ):
         self.db = db
         self.user_repository = user_repository
         self.session_repository = session_repository
         self.token_service = token_service
+        self.otp_service = otp_service
         self.password_hasher = PasswordHasher()
 
-    def register(self,user_data:RegisterRequest):
+    async def register(self,user_data:RegisterRequest):
         existing_phone = self.user_repository.get_by_phone(
             user_data.phone
         )
@@ -55,18 +61,27 @@ class AuthService:
         }
 
         try:
-                new_user = self.user_repository.create(user_data_dict)
-                self.db.commit()
-                self.db.refresh(new_user)
-                return new_user
+            new_user = self.user_repository.create(user_data_dict)
+
+            self.db.commit()
+            self.db.refresh(new_user)
+
         except IntegrityError:
             self.db.rollback()
             raise ValueError(
                 "Phone number or email is already registered"
             )
+
         except Exception:
             self.db.rollback()
             raise
+
+        await self.otp_service.send_otp(
+            user_id=new_user.id,
+            phone=new_user.phone
+        )
+
+        return new_user
 
     def login(self, login_data: LoginRequest) -> TokenResponse:
 
