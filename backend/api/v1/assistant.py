@@ -13,6 +13,8 @@ from backend.database.repositories.notification_repository import NotificationRe
 from backend.database.repositories.memory_repository import MemoryRepository
 from backend.database.repositories.conversation_repository import ConversationRepository
 from backend.database.repositories.message_repository import MessageRepository
+from backend.database.repositories.camera_repository import CameraRepository
+from backend.database.repositories.camera_event_repository import CameraEventRepository
 
 from backend.services.task_service import TaskService
 from backend.services.calendar_service import CalendarService
@@ -40,9 +42,9 @@ from backend.agents.supervisor_agent import SupervisorAgent
 from backend.agents.gmail_agent import GmailAgent
 
 from backend.integrations.camera.camera_manager import CameraManager
-from backend.integrations.camera.stream_manager import StreamManager
-from backend.integrations.camera.vision_analyzer import VisionAnalyzer
 from backend.integrations.camera.service import CameraService
+from backend.api.v1.camera import stream_manager,vision_analyzer
+
 from backend.schemas.assistant import (
     AssistantChatRequest,
     AssistantChatResponse
@@ -59,22 +61,6 @@ router = APIRouter(
     prefix="/assistant",
     tags=["Assistant"]
 )
-
-
-camera_manager = CameraManager()
-
-stream_manager = StreamManager(
-    camera_manager=camera_manager
-)
-
-vision_analyzer = VisionAnalyzer()
-
-camera_service = CameraService(
-    camera_manager=camera_manager,
-    stream_manager=stream_manager,
-    vision_analyzer=vision_analyzer
-)
-
 
 def get_assistant_service(
     db: Session = Depends(get_db)
@@ -171,10 +157,24 @@ def get_assistant_service(
     )
 
 
+    camera_repository = CameraRepository(db)
+
+    camera_manager = CameraManager(
+        camera_repository=camera_repository,
+    )
+
+    camera_event_repository = CameraEventRepository(db)
+
+    camera_service = CameraService(
+        camera_manager=camera_manager,
+        stream_manager=stream_manager,
+        vision_analyzer=vision_analyzer,
+        camera_event_repository=camera_event_repository
+    )
+
     camera_agent = CameraAgent(
         camera_service=camera_service
     )
-
 
     conversation_repository = ConversationRepository(db)
 
