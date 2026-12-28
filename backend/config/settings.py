@@ -6,6 +6,7 @@ class Settings(BaseSettings):
     GROQ_API_TOKEN : str
     TAVILY_API_KEY: str
     DEBUG : bool = True
+    INTEGRATION_ENCRYPTION_KEY: str
 
     DB_HOST: str = "localhost"
     DB_PORT: int = 5432
