@@ -1,7 +1,8 @@
-
-from datetime import datetime, timezone
+from datetime import datetime, timezone,timedelta
 from uuid import UUID
 from typing import Any
+import httpx
+from backend.config.settings import settings
 
 from backend.services.integration_connection_service import (
     IntegrationConnectionService
@@ -14,6 +15,7 @@ from backend.integrations.integration_service_factory import (
 
 class GmailService:
 
+    GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
     READ_SCOPES = {
         "https://www.googleapis.com/auth/gmail.readonly",
         "https://www.googleapis.com/auth/gmail.modify",
@@ -41,7 +43,122 @@ class GmailService:
 
         self.integration_factory = IntegrationServiceFactory()
 
-    def _get_credentials(
+    async def _refresh_access_token(
+        self,
+        user_id: UUID,
+        credentials: dict
+    ) -> dict:
+
+        refresh_token = credentials.get("refresh_token")
+
+        if not refresh_token:
+            raise ValueError(
+                "Gmail Refresh Token mavjud emas. "
+                "Gmail akkauntini qayta ulash kerak."
+            )
+
+        if (
+            not settings.GOOGLE_CLIENT_ID
+            or not settings.GOOGLE_CLIENT_SECRET
+        ):
+            raise ValueError(
+                "Google OAuth sozlamalari mavjud emas."
+            )
+
+        token_request_data = {
+            "client_id": settings.GOOGLE_CLIENT_ID,
+            "client_secret": settings.GOOGLE_CLIENT_SECRET,
+            "refresh_token": refresh_token,
+            "grant_type": "refresh_token"
+        }
+
+        try:
+
+            async with httpx.AsyncClient(timeout=20.0) as client:
+
+                response = await client.post(
+                    self.GOOGLE_TOKEN_URL,
+                    data=token_request_data
+                )
+
+        except httpx.RequestError as error:
+
+            raise RuntimeError(
+                "Google token serveriga ulanishda xatolik."
+            ) from error
+
+        if response.status_code != 200:
+
+            try:
+                error_data = response.json()
+            except ValueError:
+                error_data = {}
+
+            if error_data.get("error") == "invalid_grant":
+                raise ValueError(
+                    "Gmail Refresh Token yaroqsiz yoki bekor qilingan. "
+                    "Gmail akkauntini qayta ulash kerak."
+                )
+
+            raise RuntimeError(
+                "Google Access Token'ni yangilay olmadi."
+            )
+
+        token_data = response.json()
+
+        new_access_token = token_data.get("access_token")
+
+        if not new_access_token:
+            raise RuntimeError(
+                "Google yangi Access Token qaytarmadi."
+            )
+
+        expires_in = int(
+            token_data.get("expires_in", 3600)
+        )
+
+        if expires_in <= 0:
+            raise RuntimeError(
+                "Google qaytargan token muddati noto'g'ri."
+            )
+
+        expires_at = (
+            datetime.now(timezone.utc)
+            + timedelta(seconds=expires_in)
+        )
+
+        update_data = {
+            "access_token": new_access_token,
+            "expires_at": expires_at
+        }
+
+        new_refresh_token = token_data.get("refresh_token")
+
+        if new_refresh_token:
+            update_data["refresh_token"] = new_refresh_token
+
+        updated_connection = (
+            self.integration_connection_service.update_connection(
+                user_id=user_id,
+                platform="gmail",
+                update_data=update_data
+            )
+        )
+
+        if updated_connection is None:
+            raise ValueError(
+                "Gmail ulanishi bazada topilmadi."
+            )
+
+        credentials["access_token"] = new_access_token
+        credentials["expires_at"] = expires_at
+
+        if new_refresh_token:
+            credentials["refresh_token"] = new_refresh_token
+
+        return credentials
+
+    async def _get_credentials(
         self,
         user_id: UUID
     ) -> dict:
@@ -60,29 +177,32 @@ class GmailService:
                 "Avval Gmail hisobingizni ulang."
             )
 
-        access_token = credentials.get("access_token")
-
-        if not access_token:
+        if not credentials.get("access_token"):
             raise ValueError(
-                "Gmail access token mavjud emas."
+                "Gmail Access Token mavjud emas"
             )
 
         expires_at = credentials.get("expires_at")
 
-        if expires_at is not None:
-
+        if expires_at is None:
+            credentials = await self._refresh_access_token(
+                user_id=user_id,
+                credentials=credentials
+            )
+        else:
             if expires_at.tzinfo is None:
                 expires_at = expires_at.replace(
                     tzinfo=timezone.utc
                 )
+            refresh_threshold = (
+                datetime.now(timezone.utc) + timedelta(seconds=60))
 
-            if expires_at <= datetime.now(timezone.utc):
-                raise ValueError(
-                    "Gmail access token muddati tugagan. "
-                    "Tokenni yangilash yoki Gmailni qayta ulash kerak."
+            if expires_at <= refresh_threshold:
+                credentials = await self._refresh_access_token(
+                    user_id=user_id,
+                    credentials=credentials
                 )
-
-        return credentials
+            return credentials
 
     def _check_scopes(
         self,
@@ -131,9 +251,7 @@ class GmailService:
                 action
             )
 
-            result = await method(**parameters)
-
-            return result
+            return  await method(**parameters)
 
         finally:
 
