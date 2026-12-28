@@ -45,6 +45,13 @@ from backend.schemas.assistant import (
     AssistantChatRequest,
     AssistantChatResponse
 )
+from backend.database.repositories.integration_connection_repository import (
+    IntegrationConnectionRepository
+)
+
+from backend.services.integration_connection_service import (
+    IntegrationConnectionService
+)
 
 router = APIRouter(
     prefix="/assistant",
@@ -130,9 +137,17 @@ def get_assistant_service(
         notification_service=notification_service
     )
 
+    integration_connection_repository = (
+        IntegrationConnectionRepository(db)
+    )
+
+    integration_connection_service = IntegrationConnectionService(
+        db=db,
+        integration_connection_repository=integration_connection_repository
+    )
 
     integration_agent = IntegrationAgent(
-        integration_services={}
+        integration_connection_service=integration_connection_service
     )
 
     memory_repository = MemoryRepository(db)

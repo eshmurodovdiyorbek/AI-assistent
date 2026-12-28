@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     TAVILY_API_KEY: str
     DEBUG : bool = True
     INTEGRATION_ENCRYPTION_KEY: str
+    META_API_VERSION: str = "v27.0"
 
     DB_HOST: str = "localhost"
     DB_PORT: int = 5432
