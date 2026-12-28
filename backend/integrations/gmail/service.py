@@ -1,4 +1,3 @@
-
 from backend.integrations.gmail.client import GmailClient
 
 

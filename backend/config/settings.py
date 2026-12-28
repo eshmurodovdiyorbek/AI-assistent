@@ -8,6 +8,11 @@ class Settings(BaseSettings):
     DEBUG : bool = True
     INTEGRATION_ENCRYPTION_KEY: str
     META_API_VERSION: str = "v27.0"
+    GOOGLE_CLIENT_ID: str | None = None
+    GOOGLE_CLIENT_SECRET: str | None = None
+    GOOGLE_REDIRECT_URI: str = (
+        "http://localhost:8000/api/v1/integrations/gmail/callback"
+    )
 
     DB_HOST: str = "localhost"
     DB_PORT: int = 5432
