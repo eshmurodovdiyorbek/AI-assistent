@@ -24,6 +24,7 @@ from backend.services.search_service import SearchService
 from backend.services.conversation_service import ConversationService
 from backend.services.message_service import MessageService
 from backend.services.assistant_service import AssistantService
+from backend.services.gmail_service import  GmailService
 
 from backend.agents.task_agent import TaskAgent
 from backend.agents.calendar_agent import CalendarAgent
@@ -36,6 +37,7 @@ from backend.agents.search_agent import SearchAgent
 from backend.agents.camera_agent import CameraAgent
 from backend.agents.conversation_agent import ConversationAgent
 from backend.agents.supervisor_agent import SupervisorAgent
+from backend.agents.gmail_agent import GmailAgent
 
 from backend.integrations.camera.camera_manager import CameraManager
 from backend.integrations.camera.stream_manager import StreamManager
@@ -185,6 +187,14 @@ def get_assistant_service(
         conversation_service=conversation_service
     )
 
+    gmail_service = GmailService(
+        integration_connection_service=integration_connection_service
+    )
+
+    gmail_agent = GmailAgent(
+        gmail_service=gmail_service
+    )
+
     supervisor_agent = SupervisorAgent(
         task_agent=task_agent,
         calendar_agent=calendar_agent,
@@ -195,7 +205,8 @@ def get_assistant_service(
         memory_agent=memory_agent,
         search_agent=search_agent,
         camera_agent=camera_agent,
-        conversation_agent=conversation_agent
+        conversation_agent=conversation_agent,
+        gmail_agent=gmail_agent,
     )
 
 

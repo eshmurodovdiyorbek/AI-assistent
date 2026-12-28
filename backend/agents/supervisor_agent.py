@@ -22,6 +22,7 @@ from backend.agents.memory_agent import MemoryAgent
 from backend.agents.search_agent import SearchAgent
 from backend.agents.camera_agent import CameraAgent
 from backend.agents.conversation_agent import ConversationAgent
+from backend.agents.gmail_agent import GmailAgent
 
 
 AgentName = Literal[
@@ -32,7 +33,8 @@ AgentName = Literal[
     "notification",
     "integration",
     "search",
-    "camera"
+    "camera",
+    "gmail"
 ]
 
 
@@ -60,7 +62,8 @@ class SupervisorAgent:
         memory_agent: MemoryAgent,
         search_agent: SearchAgent,
         camera_agent: CameraAgent,
-        conversation_agent: ConversationAgent
+        conversation_agent: ConversationAgent,
+        gmail_agent: GmailAgent
     ):
 
 
@@ -74,7 +77,8 @@ class SupervisorAgent:
             "memory": memory_agent,
             "search": search_agent,
             "camera": camera_agent,
-            "conversation": conversation_agent
+            "conversation": conversation_agent,
+            "gmail":gmail_agent
         }
 
 
@@ -120,6 +124,11 @@ class SupervisorAgent:
 
         camera:
         Kameralarni va video oqimlarini boshqaradi.
+        
+        gmail: 
+        Foydalanuvchining Gmail akkaunti bilan ishlaydi.
+        Email xatlarini o'qiydi, qidiradi, yuboradi,
+        javob beradi va boshqaradi.
 
         MUHIM QOIDALAR:
 
@@ -142,6 +151,11 @@ class SupervisorAgent:
         10. Tashqi platformalar bilan bog'liq so'rovlarni
             integration agentiga yubor.
         11. O'zingdan agent nomi to'qib chiqarma.
+        12 Gmail, email, inbox, xat yuborish,
+           xat o'qish va xat qidirish so'rovlarini
+           doimo gmail agentiga yubor.
+        13. Gmail bilan bog'liq so'rovlarni
+            integration agentiga yuborma.
 
         memory va conversation agentlarini o'zing
         tanlama. Ular tizim tomonidan avtomatik
