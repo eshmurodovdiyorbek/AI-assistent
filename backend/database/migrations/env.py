@@ -6,6 +6,7 @@ from alembic import context
 
 from backend.database.connection import Base, engine
 import backend.database.models
+from backend.database.models.integration_connection import IntegrationConnection
 
 
 # Alembic konfiguratsiyasi
