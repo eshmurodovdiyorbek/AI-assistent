@@ -41,7 +41,10 @@ from backend.integrations.camera.camera_manager import CameraManager
 from backend.integrations.camera.stream_manager import StreamManager
 from backend.integrations.camera.vision_analyzer import VisionAnalyzer
 from backend.integrations.camera.service import CameraService
-
+from backend.schemas.assistant import (
+    AssistantChatRequest,
+    AssistantChatResponse
+)
 
 router = APIRouter(
     prefix="/assistant",
