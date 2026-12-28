@@ -12,3 +12,4 @@ from backend.database.models.memory import Memory
 from backend.database.models.camera import Camera
 from backend.database.models.camera_event import CameraEvent
 from backend.database.models.otp import OTP
+from backend.database.models.pending_action import PendingAction
