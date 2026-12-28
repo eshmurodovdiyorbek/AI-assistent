@@ -30,7 +30,7 @@ class IntegrationAgent:
 
         Qo'llab-quvvatlanadigan platformalar:
         telegram, youtube, instagram, linkedin, github,
-        gmail, google_calendar, whatsapp, google_drive,
+        gmail, google_calendar, whatsapp,
         camera, sms.
 
         User so'rovini tahlil qilib:
