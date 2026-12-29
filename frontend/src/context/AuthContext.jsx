@@ -1,224 +1,132 @@
 import {
   createContext,
-  useContext,
-  useState,
-  useEffect,
   useCallback,
+  useContext,
+  useEffect,
+  useState,
 } from 'react'
 
 import authService from '../services/authService'
 import { authStorage } from '../services/api'
 
-
 const AuthContext = createContext(null)
 
-
 export function AuthProvider({ children }) {
-
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [authError, setAuthError] = useState(null)
+  const [authError, setAuthError] = useState('')
 
-
-  // 1. Foydalanuvchi profilini olish
   const refreshUser = useCallback(async () => {
-
     if (!authStorage.isAuthenticated()) {
       setUser(null)
       return null
     }
-
-    try {
-
-      const profile = await authService.getProfile()
-
-      setUser(profile)
-      setAuthError(null)
-
-      return profile
-
-    } catch (error) {
-
-      if (error.status === 401 || error.status === 403) {
-        authStorage.clearTokens()
-        setUser(null)
-      }
-
-      setAuthError(error.message)
-
-      throw error
-    }
-
+    const profile = await authService.getProfile()
+    setUser(profile)
+    setAuthError('')
+    return profile
   }, [])
 
-
-  // 2. Sahifa ochilganda login holatini tekshirish
   useEffect(() => {
-
     let active = true
 
-    async function initializeAuth() {
-
+    const initialize = async () => {
       try {
-
-        const profile = await refreshUser()
-
-        if (active) {
-          setUser(profile)
+        if (authStorage.isAuthenticated()) {
+          const profile = await authService.getProfile()
+          if (active) setUser(profile)
         }
-
       } catch (error) {
-
-        if (active) {
-          console.error(
-            'Authentication initialization error:',
-            error.message
-          )
-        }
-
+        if (error.status === 401 || error.status === 403) authStorage.clearTokens()
+        if (active) setAuthError(error.message)
       } finally {
-
-        if (active) {
-          setLoading(false)
-        }
+        if (active) setLoading(false)
       }
     }
 
-    initializeAuth()
+    const onExpired = () => {
+      authStorage.clearTokens()
+      setUser(null)
+      setAuthError('Sessiya tugadi. Iltimos, qayta kiring.')
+    }
+
+    window.addEventListener('diyorbek:auth-expired', onExpired)
+    initialize()
 
     return () => {
       active = false
+      window.removeEventListener('diyorbek:auth-expired', onExpired)
     }
+  }, [])
 
-  }, [refreshUser])
-
-
-  // 3. Login
   const login = async (phone, password) => {
-
     setLoading(true)
-    setAuthError(null)
-
+    setAuthError('')
     try {
-
-      await authService.login(
-        phone,
-        password
-      )
-
-      const profile = await authService.getProfile()
-
-      setUser(profile)
-
-      return profile
-
+      await authService.login(phone, password)
+      return await refreshUser()
     } catch (error) {
-
+      authStorage.clearTokens()
       setAuthError(error.message)
-
       throw error
-
     } finally {
-
       setLoading(false)
     }
   }
 
-
-  // 4. Register
   const register = async (userData) => {
-
-    setAuthError(null)
-
+    setAuthError('')
     try {
-
       return await authService.register(userData)
-
     } catch (error) {
-
       setAuthError(error.message)
-
       throw error
     }
   }
 
-
-  // 5. Telefonni tasdiqlash
   const verifyPhone = async (phone, code) => {
-
-    setAuthError(null)
-
+    setAuthError('')
     try {
-
-      return await authService.verifyPhone(
-        phone,
-        code
-      )
-
+      return await authService.verifyPhone(phone, code)
     } catch (error) {
-
       setAuthError(error.message)
-
       throw error
     }
   }
 
+  const resendOtp = (phone) => authService.resendOtp(phone)
 
-  // 6. OTP qayta yuborish
-  const resendOtp = async (phone) => {
+  const updateUser = (nextUser) => setUser(nextUser)
 
-    return await authService.resendOtp(phone)
-  }
-
-
-  // 7. Logout
   const logout = async () => {
-
     try {
-
       await authService.logout()
-
     } finally {
-
       setUser(null)
-      setAuthError(null)
+      setAuthError('')
     }
   }
-
 
   const value = {
     user,
     loading,
     authError,
     isAuthenticated: Boolean(user),
-
     login,
-    logout,
     register,
     verifyPhone,
     resendOtp,
     refreshUser,
+    updateUser,
+    logout,
   }
 
-
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  )
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
-
-// Har qanday component ichida AuthContext dan foydalanish
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
-
   const context = useContext(AuthContext)
-
-  if (!context) {
-    throw new Error(
-      'useAuth AuthProvider ichida ishlatilishi kerak.'
-    )
-  }
-
+  if (!context) throw new Error('useAuth AuthProvider ichida ishlatilishi kerak.')
   return context
 }

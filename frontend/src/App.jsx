@@ -1,100 +1,196 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+
 import Sidebar from './components/sidebar/Sidebar'
 import AssistantPanel from './components/assistant/AssistantPanel'
 import CameraManager from './components/camera/CameraManager'
 import RightPanel from './components/dashboard/RightPanel'
+import AuthPage from './components/auth/AuthPage'
+import {
+  CalendarPage,
+  DashboardPage,
+  IntegrationsPage,
+  NotesPage,
+  NotificationsPage,
+  SettingsPage,
+  TasksPage,
+} from './components/pages/WorkspacePages'
+
+import { useAuth } from './context/AuthContext'
+import authService from './services/authService'
+import assistantService from './services/assistantService'
+import taskService from './services/taskService'
+import noteService from './services/noteService'
+import calendarService from './services/calendarService'
+import integrationService from './services/integrationService'
+import notificationService from './services/notificationService'
+
 import './App.css'
 
-const initialMessages = [
-  {
-    id: 1,
-    role: 'assistant',
-    text: "Hello, I'm your personal AI assistant from building Diyorbek developer. You can type a message or use the microphone to talk with me.",
-    time: 'Just now',
-  },
-]
-
-const pageTitles = {
+const PAGE_TITLES = {
   Chat: ['Your personal AI assistant', 'Talk, ask, plan, and get things done.'],
   Dashboard: ['Your dashboard', 'A quick overview of your workspace.'],
   Tasks: ['Your tasks', 'Keep track of the things you want to complete.'],
   Calendar: ['Your calendar', 'Plan your day and keep important dates in view.'],
   Notes: ['Your notes', 'Capture ideas and useful information.'],
   Integrations: ['Integrations', 'Connect the tools you use every day.'],
-  Settings: ['Settings', 'Manage your assistant experience.'],
+  Notifications: ['Notifications', 'Updates and reminders from your assistant.'],
+  Settings: ['Settings', 'Manage your account and assistant experience.'],
+}
+
+function toChatMessage(role, text, id = crypto.randomUUID()) {
+  return {
+    id,
+    role,
+    text,
+    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+  }
 }
 
 function App() {
+  const { user, loading: authLoading, logout, updateUser } = useAuth()
   const [activePage, setActivePage] = useState('Chat')
-  const [messages, setMessages] = useState(initialMessages)
-  const [tasks, setTasks] = useState([])
-  const [notes, setNotes] = useState([])
+  const [selectedIntegration, setSelectedIntegration] = useState(null)
+
+  const [messages, setMessages] = useState([
+    toChatMessage('assistant', 'Hello! I am Diyorbek AI. You can type a message or use the microphone to talk with me.'),
+  ])
   const [input, setInput] = useState('')
   const [listening, setListening] = useState(false)
   const [speaking, setSpeaking] = useState(false)
   const [thinking, setThinking] = useState(false)
-  const [selectedIntegration, setSelectedIntegration] = useState(null)
+  const [chatError, setChatError] = useState('')
+  const [workspaceLoading, setWorkspaceLoading] = useState(false)
 
-  // Kamera orqali olingan oxirgi rasm faylini saqlaymiz.
-  // Backend endpoint tayyor bo‘lganda shu faylni API orqali yuboramiz.
-  const capturedImageRef = useRef(null)
+  const [tasks, setTasks] = useState([])
+  const [notes, setNotes] = useState([])
+  const [events, setEvents] = useState([])
+  const [integrations, setIntegrations] = useState([])
+  const [notifications, setNotifications] = useState([])
+  const [unreadCount, setUnreadCount] = useState(0)
 
-  const handleImageCapture = useCallback((imageFile) => {
-    if (!imageFile) return
+  const [taskError, setTaskError] = useState('')
+  const [noteError, setNoteError] = useState('')
+  const [calendarError, setCalendarError] = useState('')
+  const [integrationError, setIntegrationError] = useState('')
+  const [notificationError, setNotificationError] = useState('')
 
-    capturedImageRef.current = imageFile
+  const [tasksLoading, setTasksLoading] = useState(false)
+  const [notesLoading, setNotesLoading] = useState(false)
+  const [calendarLoading, setCalendarLoading] = useState(false)
+  const [notificationsLoading, setNotificationsLoading] = useState(false)
 
-    setMessages((current) => [
-      ...current,
-      {
-        id: Date.now(),
-        role: 'user',
-        text: `📷 Rasm olindi: ${imageFile.name}. Hozircha rasm frontendda qabul qilindi; backendga yuborish keyingi bosqichda ulanadi.`,
-        time: 'Now',
-      },
-    ])
-  }, [])
+  const userId = user?.id
+  const userFirstName = user?.full_name?.split(' ')[0] || ''
+  const conversationStorageKey = userId ? `diyorbek_conversation_${userId}` : null
+  const messagesStorageKey = userId ? `diyorbek_messages_${userId}` : null
+  const conversationIdRef = useRef(null)
+  const recognitionRef = useRef(null)
 
-  const title =
-    activePage === 'Integrations' && selectedIntegration === 'Camera'
-      ? ['Camera System', 'Connect and manage USB, phone, and IP cameras.']
-      : pageTitles[activePage] || pageTitles.Chat
-
-  const handleNavigation = useCallback((page) => {
+  const navigate = useCallback((page) => {
     setActivePage(page)
-    if (page !== 'Integrations') {
-      setSelectedIntegration(null)
-    }
+    if (page !== 'Integrations') setSelectedIntegration(null)
   }, [])
+
+  const loadTasks = useCallback(async () => {
+    setTasksLoading(true)
+    setTaskError('')
+    try { setTasks(await taskService.getAll()) }
+    catch (error) { setTaskError(error.message) }
+    finally { setTasksLoading(false) }
+  }, [])
+
+  const loadNotes = useCallback(async () => {
+    setNotesLoading(true)
+    setNoteError('')
+    try { setNotes(await noteService.getAll()) }
+    catch (error) { setNoteError(error.message) }
+    finally { setNotesLoading(false) }
+  }, [])
+
+  const loadCalendar = useCallback(async () => {
+    setCalendarLoading(true)
+    setCalendarError('')
+    try { setEvents(await calendarService.getAll()) }
+    catch (error) { setCalendarError(error.message) }
+    finally { setCalendarLoading(false) }
+  }, [])
+
+  const loadIntegrations = useCallback(async () => {
+    setIntegrationError('')
+    try { setIntegrations(await integrationService.getAll()) }
+    catch (error) { setIntegrationError(error.message) }
+  }, [])
+
+  const loadNotifications = useCallback(async () => {
+    setNotificationsLoading(true)
+    setNotificationError('')
+    try {
+      const [list, count] = await Promise.all([
+        notificationService.getAll(),
+        notificationService.getUnreadCount(),
+      ])
+      setNotifications(list.notifications || [])
+      setUnreadCount(count.unread_count || 0)
+    } catch (error) { setNotificationError(error.message) }
+    finally { setNotificationsLoading(false) }
+  }, [])
+
+  const reloadWorkspace = useCallback(async () => {
+    setWorkspaceLoading(true)
+    await Promise.allSettled([
+      loadTasks(), loadNotes(), loadCalendar(), loadIntegrations(), loadNotifications(),
+    ])
+    setWorkspaceLoading(false)
+  }, [loadTasks, loadNotes, loadCalendar, loadIntegrations, loadNotifications])
 
   useEffect(() => {
-    return () => {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel()
+    if (!userId) return
+    reloadWorkspace()
+
+    conversationIdRef.current = localStorage.getItem(conversationStorageKey) || null
+    try {
+      const storedMessages = JSON.parse(localStorage.getItem(messagesStorageKey) || '[]')
+      if (Array.isArray(storedMessages) && storedMessages.length) setMessages(storedMessages)
+      else setMessages([toChatMessage('assistant', `Hello ${userFirstName}! I am Diyorbek AI. How can I help you today?`)] )
+    } catch {
+      setMessages([toChatMessage('assistant', 'Hello! I am Diyorbek AI. How can I help you today?')])
     }
+  }, [userId, userFirstName, reloadWorkspace, conversationStorageKey, messagesStorageKey])
+
+  useEffect(() => {
+    if (messagesStorageKey) localStorage.setItem(messagesStorageKey, JSON.stringify(messages))
+  }, [messages, messagesStorageKey])
+
+  useEffect(() => () => {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel()
+    recognitionRef.current?.stop?.()
   }, [])
 
-  const sendMessage = (text) => {
-    const clean = text.trim()
-    if (!clean) return
-    const userMessage = { id: Date.now(), role: 'user', text: clean, time: 'Now' }
-    const reply = {
-      id: Date.now() + 1,
-      role: 'assistant',
-      text: `I received your message: "${clean}". This is the frontend preview, so I can demonstrate the conversation interface for now. When the FastAPI and AI backend are connected, I will be able to answer using the AI agent and your saved context.`,
-      time: 'Now',
-    }
-    setMessages((current) => [...current, userMessage])
-    setInput('')
-    setThinking(true)
-    window.setTimeout(() => {
-      setMessages((current) => [...current, reply])
-      setThinking(false)
-    }, 850)
-  }
+  const sendMessage = useCallback(async (rawText) => {
+    const clean = rawText.trim()
+    if (!clean || thinking) return
 
-  const speak = (text) => {
+    setChatError('')
+    setInput('')
+    setMessages((current) => [...current, toChatMessage('user', clean)])
+    setThinking(true)
+
+    try {
+      const response = await assistantService.chat(clean, conversationIdRef.current)
+      conversationIdRef.current = response.conversation_id
+      if (conversationStorageKey) localStorage.setItem(conversationStorageKey, response.conversation_id)
+      setMessages((current) => [...current, toChatMessage('assistant', response.message, response.message_id)])
+    } catch (error) {
+      setChatError(error.message)
+      setMessages((current) => [...current, toChatMessage('assistant', `I could not complete that request. ${error.message}`)])
+    } finally {
+      setThinking(false)
+    }
+  }, [thinking, conversationStorageKey])
+
+  const speak = useCallback((text) => {
     if (!('speechSynthesis' in window)) {
-      window.alert('Speech output is not supported in this browser.')
+      setChatError('This browser does not support speech output.')
       return
     }
     window.speechSynthesis.cancel()
@@ -104,176 +200,151 @@ function App() {
     utterance.onend = () => setSpeaking(false)
     utterance.onerror = () => setSpeaking(false)
     window.speechSynthesis.speak(utterance)
-  }
+  }, [])
 
-  const startListening = () => {
+  const startListening = useCallback(() => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
     if (!SpeechRecognition) {
-      window.alert('Speech recognition is not supported in this browser. Try a supported version of Chrome.')
+      setChatError('Speech recognition is not supported in this browser. Try Chrome.')
       return
     }
-    if (listening) return
+    if (listening || thinking) return
     const recognition = new SpeechRecognition()
     recognition.lang = 'uz-UZ'
     recognition.interimResults = false
     recognition.continuous = false
     recognition.onstart = () => setListening(true)
     recognition.onend = () => setListening(false)
-    recognition.onerror = () => setListening(false)
+    recognition.onerror = (event) => {
+      setListening(false)
+      if (event.error !== 'aborted') setChatError(`Microphone error: ${event.error}`)
+    }
     recognition.onresult = (event) => {
       const transcript = event.results?.[0]?.[0]?.transcript || ''
       if (transcript) sendMessage(transcript)
     }
+    recognitionRef.current = recognition
     recognition.start()
+  }, [listening, thinking, sendMessage])
+
+  const handleImageCapture = useCallback((file) => {
+    if (!file) return
+    setMessages((current) => [...current, toChatMessage('user', `📷 Image captured: ${file.name}. Open Integrations → Camera System to select a registered camera and analyze an image.`)])
+  }, [])
+
+  const createTask = async (data) => {
+    try { await taskService.create(data); await loadTasks(); return true }
+    catch (error) { setTaskError(error.message); return false }
+  }
+  const completeTask = async (id) => {
+    try { await taskService.complete(id); await loadTasks() }
+    catch (error) { setTaskError(error.message) }
+  }
+  const deleteTask = async (id) => {
+    if (!window.confirm('Delete this task?')) return
+    try { await taskService.remove(id); await loadTasks() }
+    catch (error) { setTaskError(error.message) }
+  }
+  const createNote = async (data) => {
+    try { await noteService.create(data); await loadNotes(); return true }
+    catch (error) { setNoteError(error.message); return false }
+  }
+  const deleteNote = async (id) => {
+    if (!window.confirm('Delete this note?')) return
+    try { await noteService.remove(id); await loadNotes() }
+    catch (error) { setNoteError(error.message) }
+  }
+  const createEvent = async (data) => {
+    try { await calendarService.create(data); await loadCalendar(); return true }
+    catch (error) { setCalendarError(error.message); return false }
+  }
+  const deleteEvent = async (id) => {
+    if (!window.confirm('Delete this calendar event?')) return
+    try { await calendarService.remove(id); await loadCalendar() }
+    catch (error) { setCalendarError(error.message) }
+  }
+  const markNotificationRead = async (id) => {
+    try { await notificationService.markRead(id); await loadNotifications() }
+    catch (error) { setNotificationError(error.message) }
+  }
+  const markAllNotificationsRead = async () => {
+    try { await notificationService.markAllRead(); await loadNotifications() }
+    catch (error) { setNotificationError(error.message) }
+  }
+  const deleteNotification = async (id) => {
+    try { await notificationService.remove(id); await loadNotifications() }
+    catch (error) { setNotificationError(error.message) }
   }
 
-  const addTask = (task) => {
-    const clean = task.trim()
-    if (!clean) return
-    setTasks((current) => [...current, { id: Date.now(), title: clean, done: false }])
+  const saveProfile = async (data) => {
+    const updated = await authService.updateProfile(data)
+    updateUser(updated)
   }
 
-  const toggleTask = (id) => setTasks((current) =>
-    current.map((task) => task.id === id ? { ...task, done: !task.done } : task)
-  )
-
-  const addNote = (note) => {
-    const clean = note.trim()
-    if (clean) setNotes((current) => [...current, { id: Date.now(), text: clean }])
+  const handleLogout = async () => {
+    await logout()
+    setActivePage('Chat')
+    conversationIdRef.current = null
   }
 
-  const content = useMemo(() => {
-    if (activePage === 'Chat') {
-      return (
-        <div className="chat-layout">
-          <AssistantPanel
-            messages={messages}
-            input={input}
-            setInput={setInput}
-            onSend={sendMessage}
-            onListen={startListening}
-            listening={listening}
-            speaking={speaking}
-            thinking={thinking}
-            onSpeak={speak}
-            onImageCapture={handleImageCapture}
-          />
-          <RightPanel tasks={tasks} notes={notes} onNavigate={handleNavigation} />
-        </div>
-      )
-    }
-    if (activePage === 'Dashboard') {
-      return (
-        <section className="page-grid">
-          <div className="stat-card"><span className="stat-icon blue">✦</span><span className="muted">Workspace</span><strong>Ready</strong><small>Your assistant workspace is set up.</small></div>
-          <div className="stat-card"><span className="stat-icon purple">✓</span><span className="muted">Tasks</span><strong>{tasks.filter(t => !t.done).length} pending</strong><small>{tasks.filter(t => t.done).length} completed</small></div>
-          <div className="stat-card"><span className="stat-icon cyan">▤</span><span className="muted">Notes</span><strong>{notes.length}</strong><small>Notes saved in this session</small></div>
-          <div className="wide-card"><h3>Welcome to Diyorbek AI</h3><p>Your personal assistant workspace. Use the navigation on the left to explore chat, tasks, calendar, notes, and integrations.</p><button className="primary-button" onClick={() => setActivePage('Chat')}>Open assistant <span>→</span></button></div>
-        </section>
-      )
-    }
-    if (activePage === 'Tasks') {
-      return <TasksPage tasks={tasks} onAdd={addTask} onToggle={toggleTask} />
-    }
-    if (activePage === 'Notes') {
-      return <NotesPage notes={notes} onAdd={addNote} />
-    }
-    if (activePage === 'Calendar') {
-      return <section className="wide-card empty-page"><div className="empty-icon">▦</div><h3>Your calendar</h3><p>Calendar events will appear here when calendar functionality is connected.</p><span className="coming-soon">Coming in a later stage</span></section>
-    }
-    if (activePage === 'Integrations') {
-      if (selectedIntegration === 'Camera') {
-        return (
-          <CameraManager
-            onBack={() => setSelectedIntegration(null)}
-          />
-        )
-      }
+  if (authLoading) {
+    return <div className="app-loading"><div className="loading-orbit"/><span>Loading Diyorbek AI...</span></div>
+  }
 
-      const integrations = [
-        { name: 'Google Calendar', icon: '◷' },
-        { name: 'Gmail', icon: '✉' },
-        { name: 'Telegram', icon: '➤' },
-        { name: 'Search', icon: '⌕' },
-      ]
+  if (!user) return <AuthPage />
 
-      return (
-        <section className="integration-grid">
-          {integrations.map((item) => (
-            <div className="integration-card" key={item.name}>
-              <div className="integration-symbol">{item.icon}</div>
-              <div>
-                <h3>{item.name}</h3>
-                <p>Connect this service in a future backend stage.</p>
-              </div>
-              <span className="coming-soon">Not connected</span>
-            </div>
-          ))}
+  const title = activePage === 'Integrations' && selectedIntegration === 'Camera'
+    ? ['Camera System', 'Manage your registered USB, phone, and IP cameras.']
+    : PAGE_TITLES[activePage] || PAGE_TITLES.Chat
 
-          <div
-            className="integration-card camera-integration-card"
-            role="button"
-            tabIndex={0}
-            style={{ cursor: 'pointer' }}
-            onClick={() => setSelectedIntegration('Camera')}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault()
-                setSelectedIntegration('Camera')
-              }
-            }}
-          >
-            <div className="integration-symbol">◉</div>
-            <div>
-              <h3>Camera System</h3>
-              <p>Manage USB, phone, and IP cameras in one place.</p>
-            </div>
-            <span className="coming-soon">Open Camera Manager →</span>
-          </div>
-        </section>
-      )
-    }
-    return <section className="wide-card settings-card"><h3>Preferences</h3><div className="setting-row"><div><strong>Appearance</strong><p>Dark navy theme</p></div><span className="setting-value">Dark</span></div><div className="setting-row"><div><strong>Assistant voice</strong><p>Browser speech synthesis</p></div><span className="setting-value">Available</span></div><div className="setting-row"><div><strong>Backend connection</strong><p>AI responses and persistent data</p></div><span className="status-pill">Not connected</span></div></section>
-  }, [activePage, selectedIntegration, messages, input, listening, speaking, thinking, tasks, notes, handleImageCapture, handleNavigation])
+  const normalizedTasks = tasks.map((task) => ({ ...task, done: task.is_completed }))
+
+  let content
+  if (activePage === 'Chat') {
+    content = <div className="chat-layout">
+      <div className="chat-main-column">
+        {chatError && <div className="workspace-error chat-error-banner">{chatError}</div>}
+        <AssistantPanel messages={messages} input={input} setInput={setInput} onSend={sendMessage} onListen={startListening} listening={listening} speaking={speaking} thinking={thinking} onSpeak={speak} onImageCapture={handleImageCapture} />
+      </div>
+      <RightPanel tasks={normalizedTasks} notes={notes} onNavigate={navigate} user={user} integrations={integrations} />
+    </div>
+  } else if (activePage === 'Dashboard') {
+    content = <DashboardPage user={user} tasks={tasks} notes={notes} events={events} integrations={integrations} onNavigate={navigate} />
+  } else if (activePage === 'Tasks') {
+    content = <TasksPage tasks={tasks} loading={tasksLoading} error={taskError} onCreate={createTask} onComplete={completeTask} onDelete={deleteTask} />
+  } else if (activePage === 'Notes') {
+    content = <NotesPage notes={notes} loading={notesLoading} error={noteError} onCreate={createNote} onDelete={deleteNote} />
+  } else if (activePage === 'Calendar') {
+    content = <CalendarPage events={events} loading={calendarLoading} error={calendarError} onCreate={createEvent} onDelete={deleteEvent} />
+  } else if (activePage === 'Integrations' && selectedIntegration === 'Camera') {
+    content = <CameraManager onBack={() => setSelectedIntegration(null)} />
+  } else if (activePage === 'Integrations') {
+    content = <IntegrationsPage connections={integrations} onRefresh={loadIntegrations} error={integrationError} />
+  } else if (activePage === 'Notifications') {
+    content = <NotificationsPage notifications={notifications} loading={notificationsLoading} error={notificationError} onRead={markNotificationRead} onReadAll={markAllNotificationsRead} onDelete={deleteNotification} />
+  } else {
+    content = <SettingsPage user={user} onSave={saveProfile} onLogout={handleLogout} />
+  }
 
   return (
     <div className="app-shell">
-      <Sidebar activePage={activePage} onNavigate={handleNavigation} />
+      <Sidebar activePage={activePage} onNavigate={navigate} user={user} onLogout={handleLogout} unreadCount={unreadCount} />
       <main className="main-area">
         <header className="topbar">
           <div className="mobile-brand"><span className="brand-mark">✦</span> Diyorbek AI</div>
           <div className="page-heading"><h1>{title[0]}</h1><p>{title[1]}</p></div>
-          <button className="profile-button" aria-label="Account profile">DE</button>
+          <div className="topbar-actions">
+            <span className="backend-status"><i/> Backend connected</span>
+            <button className="notification-button" aria-label="Notifications" onClick={() => navigate('Notifications')}>♧{unreadCount > 0 && <b>{unreadCount > 9 ? '9+' : unreadCount}</b>}</button>
+            <button className="profile-button" aria-label="Account settings" onClick={() => navigate('Settings')}>{(user.full_name || 'D').split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase()}</button>
+          </div>
         </header>
+        {workspaceLoading && <div className="sync-line">Syncing your workspace…</div>}
         {content}
-        <footer className="app-footer"><span>✦ Diyorbek AI</span><span>Personal Assistant · Frontend preview</span></footer>
+        <footer className="app-footer"><span>✦ Diyorbek AI</span><span>Personal Assistant · Connected to FastAPI</span></footer>
       </main>
     </div>
   )
-}
-
-function TasksPage({ tasks, onAdd, onToggle }) {
-  const [value, setValue] = useState('')
-  return <section className="wide-card list-page">
-    <div className="section-heading"><div><h3>Task list</h3><p>Tasks added here are kept in this browser session.</p></div><span className="count-pill">{tasks.length} total</span></div>
-    <form className="add-row" onSubmit={(e) => { e.preventDefault(); onAdd(value); setValue('') }}>
-      <input value={value} onChange={e => setValue(e.target.value)} placeholder="Add a new task..." />
-      <button className="primary-button" type="submit">Add task <span>+</span></button>
-    </form>
-    <div className="task-list">{tasks.length === 0 ? <div className="empty-state">No tasks yet. Add your first task above.</div> : tasks.map(task => <label className={`task-row ${task.done ? 'is-done' : ''}`} key={task.id}><input type="checkbox" checked={task.done} onChange={() => onToggle(task.id)} /><span>{task.title}</span><small>{task.done ? 'Completed' : 'To do'}</small></label>)}</div>
-  </section>
-}
-
-function NotesPage({ notes, onAdd }) {
-  const [value, setValue] = useState('')
-  return <section className="wide-card list-page">
-    <div className="section-heading"><div><h3>Quick notes</h3><p>Capture an idea before you forget it.</p></div><span className="count-pill">{notes.length} notes</span></div>
-    <form className="add-row note-add" onSubmit={(e) => { e.preventDefault(); onAdd(value); setValue('') }}>
-      <textarea value={value} onChange={e => setValue(e.target.value)} placeholder="Write a note..." rows="3" />
-      <button className="primary-button" type="submit">Save note <span>+</span></button>
-    </form>
-    <div className="notes-grid">{notes.length === 0 ? <div className="empty-state">No notes yet. Your saved notes will appear here.</div> : notes.map(note => <article className="note-card" key={note.id}><span>NOTE</span><p>{note.text}</p></article>)}</div>
-  </section>
 }
 
 export default App

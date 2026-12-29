@@ -413,7 +413,7 @@ export default function AssistantPanel({
         </form>
 
         <div className="composer-hint">
-          Frontend preview · AI backend will be connected in the next stage
+          Connected to Diyorbek AI backend · Your messages are saved to your account
         </div>
 
       </div>
