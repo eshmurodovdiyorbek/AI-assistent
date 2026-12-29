@@ -132,7 +132,10 @@ class AuthService:
         if not user.is_active:
             raise ValueError("This account is inactive")
 
-        if not user.phone_verified:
+        if (
+                settings.PHONE_VERIFICATION_REQUIRED
+                and not user.phone_verified
+        ):
             raise ValueError("Phone number is not verified")
 
         try:
