@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     ESKIZ_PASSWORD: str | None = None
     ESKIZ_SENDER: str = "4546"
 
+    PHONE_VERIFICATION_REQUIRED: bool = False
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
