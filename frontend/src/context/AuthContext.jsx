@@ -98,14 +98,15 @@ export function AuthProvider({ children }) {
 
   const updateUser = (nextUser) => setUser(nextUser)
 
-  const logout = async () => {
-    try {
-      await authService.logout()
-    } finally {
-      setUser(null)
-      setAuthError('')
-    }
+ const logout = async () => {
+  try {
+    await authService.logout()
+  } finally {
+    authStorage.clearTokens()
+    setUser(null)
+    setAuthError('')
   }
+}
 
   const value = {
     user,
