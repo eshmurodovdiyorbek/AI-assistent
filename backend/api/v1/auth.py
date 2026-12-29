@@ -139,12 +139,17 @@ async def register(
         )
 
     return {
-        "message": "Registration successful. Verify your phone number.",
+        "message": (
+            "Registration successful. Verify your phone number."
+            if settings.PHONE_VERIFICATION_REQUIRED
+            else "Registration successful. You can now sign in."
+        ),
         "user_id": str(user.id),
         "full_name": user.full_name,
         "phone": user.phone,
         "email": user.email,
-        "phone_verified": user.phone_verified
+        "phone_verified": user.phone_verified,
+        "phone_verification_required": settings.PHONE_VERIFICATION_REQUIRED
     }
 
 
@@ -153,7 +158,11 @@ def verify_phone(
     verification_data: VerifyPhoneRequest,
     auth_service: AuthService = Depends(get_auth_service)
 ):
-
+    if not settings.PHONE_VERIFICATION_REQUIRED:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Phone verification is currently disabled."
+        )
     user = auth_service.user_repository.get_by_phone(
         phone=verification_data.phone
     )
@@ -186,7 +195,11 @@ async def resend_otp(
     request_data: ResendOTPRequest,
     auth_service: AuthService = Depends(get_auth_service)
 ):
-
+    if not settings.PHONE_VERIFICATION_REQUIRED:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Phone verification is currently disabled."
+        )
     user = auth_service.user_repository.get_by_phone(
         phone=request_data.phone
     )
