@@ -76,10 +76,11 @@ class AuthService:
             self.db.rollback()
             raise
 
-        await self.otp_service.send_otp(
-            user_id=new_user.id,
-            phone=new_user.phone
-        )
+        if settings.PHONE_VERIFICATION_REQUIRED:
+            await self.otp_service.send_otp(
+                user_id=new_user.id,
+                phone=new_user.phone
+            )
 
         return new_user
 
