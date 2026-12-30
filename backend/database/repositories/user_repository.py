@@ -32,7 +32,6 @@ class UserRepository:
         allowed_fields = {
             "full_name",
             "date_of_birth",
-            "phone",
             "email",
             "password_hash",
             "is_active"
