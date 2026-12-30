@@ -32,13 +32,6 @@ class User(Base):
         nullable=False
     )
 
-    phone: Mapped[str] = mapped_column(
-        String(20),
-        unique=True,
-        index=True,
-        nullable=False
-    )
-
     email: Mapped[str] = mapped_column(
         String(255),
         unique=True,
@@ -48,12 +41,6 @@ class User(Base):
 
     password_hash: Mapped[str] = mapped_column(
         String(255),
-        nullable=False
-    )
-
-    phone_verified: Mapped[bool] = mapped_column(
-        Boolean,
-        default=False,
         nullable=False
     )
 
