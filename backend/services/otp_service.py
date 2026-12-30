@@ -1,8 +1,8 @@
-
 import secrets
 
 from uuid import UUID
 from datetime import datetime, timedelta, timezone
+from typing import Protocol
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
@@ -10,7 +10,17 @@ from argon2.exceptions import VerificationError
 from sqlalchemy.orm import Session
 
 from backend.database.repositories.otp_repository import OTPRepository
-from backend.integrations.sms.service import SMSService
+
+
+class EmailSender(Protocol):
+
+    async def send_email(
+        self,
+        recipient: str,
+        subject: str,
+        body: str,
+    ) -> None:
+        ...
 
 
 class OTPService:
@@ -29,12 +39,11 @@ class OTPService:
         self,
         db: Session,
         otp_repository: OTPRepository,
-        sms_service: SMSService
+        email_service: EmailSender,
     ):
-
         self.db = db
         self.otp_repository = otp_repository
-        self.sms_service = sms_service
+        self.email_service = email_service
 
         self.password_hasher = PasswordHasher()
 
@@ -42,15 +51,16 @@ class OTPService:
     @staticmethod
     def _generate_otp() -> str:
 
-        code = secrets.randbelow(10 ** OTPService.OTP_LENGTH)
+        code = secrets.randbelow(
+            10 ** OTPService.OTP_LENGTH
+        )
 
-        return str(code).zfill(OTPService.OTP_LENGTH)
+        return str(code).zfill(
+            OTPService.OTP_LENGTH
+        )
 
 
-    def _hash_otp(
-        self,
-        code: str
-    ) -> str:
+    def _hash_otp(self, code: str) -> str:
 
         return self.password_hasher.hash(code)
 
@@ -58,34 +68,30 @@ class OTPService:
     def _verify_otp(
         self,
         code: str,
-        code_hash: str
+        code_hash: str,
     ) -> bool:
 
         try:
-
             return self.password_hasher.verify(
                 code_hash,
-                code
+                code,
             )
 
         except VerificationError:
-
             return False
 
 
     async def send_otp(
         self,
         user_id: UUID,
-        phone: str
+        email: str,
     ) -> dict:
 
         now = datetime.now(timezone.utc)
 
-
         otp = self.otp_repository.get_by_user_id(
             user_id=user_id
         )
-
 
         if otp is not None:
 
@@ -107,7 +113,6 @@ class OTPService:
                     f"{remaining} soniya kuting."
                 )
 
-
         if otp is not None:
 
             hour_end = (
@@ -124,7 +129,7 @@ class OTPService:
                     )
 
                     raise ValueError(
-                        f"SMS yuborish limiti tugadi. "
+                        f"Email yuborish limiti tugadi. "
                         f"{remaining} soniyadan keyin urinib ko'ring."
                     )
 
@@ -135,15 +140,12 @@ class OTPService:
             else:
 
                 send_count = 1
-
                 window_started_at = now
 
         else:
 
             send_count = 1
-
             window_started_at = now
-
 
         code = self._generate_otp()
 
@@ -153,7 +155,6 @@ class OTPService:
             minutes=self.OTP_EXPIRE_MINUTES
         )
 
-
         otp_data = {
             "code_hash": code_hash,
             "expires_at": expires_at,
@@ -161,68 +162,76 @@ class OTPService:
             "last_sent_at": now,
             "window_started_at": window_started_at,
             "send_count": send_count,
-            "used_at": None
+            "used_at": None,
         }
 
         try:
-
 
             if otp is not None:
 
                 self.otp_repository.update(
                     user_id=user_id,
-                    update_data=otp_data
+                    update_data=otp_data,
                 )
-
 
             else:
 
                 self.otp_repository.create(
                     user_id=user_id,
-                    otp_data=otp_data
+                    otp_data=otp_data,
                 )
 
+            subject = "Diyorbek AI - Email verification"
 
-            message = (
-                f"Diyorbek AI tasdiqlash kodingiz: {code}. "
-                f"Kod {self.OTP_EXPIRE_MINUTES} daqiqa amal qiladi."
+            body = f"""
+Hello!
+
+Welcome to Diyorbek AI.
+
+Your email verification code:
+
+{code}
+
+This code expires in {self.OTP_EXPIRE_MINUTES} minutes.
+
+Please do not share this code with anyone.
+
+Diyorbek AI Team
+"""
+
+            await self.email_service.send_email(
+                recipient=email,
+                subject=subject,
+                body=body,
             )
-
-
-            await self.sms_service.send_sms(
-                mobile_phone=phone,
-                message=message
-            )
-
 
             self.db.commit()
 
         except Exception:
-
             self.db.rollback()
-
             raise
 
         return {
-            "message": "Tasdiqlash kodi telefon raqamingizga yuborildi.",
-            "expires_in_seconds": self.OTP_EXPIRE_MINUTES * 60,
-            "resend_after_seconds": self.RESEND_COOLDOWN_SECONDS
+            "message": "Verification code sent to your email.",
+            "expires_in_seconds": (
+                self.OTP_EXPIRE_MINUTES * 60
+            ),
+            "resend_after_seconds": (
+                self.RESEND_COOLDOWN_SECONDS
+            ),
         }
-
 
     def verify_otp(
         self,
         user_id: UUID,
-        code: str
+        code: str,
     ) -> bool:
-
 
         if (
             not isinstance(code, str)
             or len(code) != self.OTP_LENGTH
             or not code.isdigit()
         ):
-
             raise ValueError(
                 "OTP kod 6 ta raqamdan iborat bo'lishi kerak."
             )
@@ -232,14 +241,11 @@ class OTPService:
         )
 
         if otp is None:
-
             raise ValueError(
                 "Tasdiqlash kodi topilmadi."
             )
 
-
         if otp.used_at is not None:
-
             raise ValueError(
                 "Ushbu kod ishlatilgan yoki bloklangan. "
                 "Yangi kod so'rang."
@@ -247,28 +253,24 @@ class OTPService:
 
         now = datetime.now(timezone.utc)
 
-
         if now >= otp.expires_at:
-
             raise ValueError(
                 "Tasdiqlash kodining muddati tugagan. "
                 "Yangi kod so'rang."
             )
 
-
         if otp.attempts >= self.MAX_ATTEMPTS:
-
             raise ValueError(
                 "Urinishlar limiti tugagan. "
                 "Yangi kod so'rang."
             )
 
-
         is_valid = self._verify_otp(
             code=code,
-            code_hash=otp.code_hash
+            code_hash=otp.code_hash,
         )
 
+        # Incorrect code
         if not is_valid:
 
             new_attempts = otp.attempts + 1
@@ -277,28 +279,22 @@ class OTPService:
                 "attempts": new_attempts
             }
 
-
             if new_attempts >= self.MAX_ATTEMPTS:
-
                 update_data["used_at"] = now
 
             try:
-
                 self.otp_repository.update(
                     user_id=user_id,
-                    update_data=update_data
+                    update_data=update_data,
                 )
 
                 self.db.commit()
 
             except Exception:
-
                 self.db.rollback()
-
                 raise
 
             if new_attempts >= self.MAX_ATTEMPTS:
-
                 raise ValueError(
                     "5 marta noto'g'ri kod kiritildi. "
                     "Yangi kod so'rang."
@@ -310,19 +306,8 @@ class OTPService:
                 f"{self.MAX_ATTEMPTS - new_attempts}"
             )
 
-
-        try:
-
-            self.otp_repository.delete_by_user_id(
-                user_id=user_id
-            )
-
-            self.db.commit()
-
-        except Exception:
-
-            self.db.rollback()
-
-            raise
+        self.otp_repository.delete_by_user_id(
+            user_id=user_id
+        )
 
         return True
