@@ -306,8 +306,15 @@ Diyorbek AI Team
                 f"{self.MAX_ATTEMPTS - new_attempts}"
             )
 
-        self.otp_repository.delete_by_user_id(
-            user_id=user_id
-        )
+        try:
+            self.otp_repository.delete_by_user_id(
+                user_id=user_id
+            )
+
+            self.db.commit()
+
+        except Exception:
+            self.db.rollback()
+            raise
 
         return True
