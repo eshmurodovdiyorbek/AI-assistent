@@ -26,11 +26,11 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 30
 
-    ESKIZ_EMAIL: str | None = None
-    ESKIZ_PASSWORD: str | None = None
-    ESKIZ_SENDER: str = "4546"
-
-    PHONE_VERIFICATION_REQUIRED: bool = False
+    SMTP_HOST: str = "smtp.gmail.com"
+    SMTP_PORT: int = 587
+    SMTP_USERNAME: str
+    SMTP_PASSWORD: str
+    SMTP_FROM_EMAIL: str
 
     model_config = SettingsConfigDict(
         env_file=".env",
