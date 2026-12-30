@@ -63,7 +63,7 @@ class AuthService:
             "email": email,
             "password_hash": hashed_password,
             "email_verified": False,
-            "is_active": True,
+            "is_active": False,
         }
 
         try:
