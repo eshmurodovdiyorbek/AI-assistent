@@ -18,11 +18,6 @@ class UserRepository:
 
         return user
 
-    def get_by_phone(self,phone:str) -> User | None:
-        statement = select(User).where(User.phone == phone)
-        result = self.db.execute(statement)
-        return result.scalar_one_or_none()
-
     def get_by_email(self, email: str) -> User | None:
         statement = select(User).where(User.email == email)
         result = self.db.execute(statement)
