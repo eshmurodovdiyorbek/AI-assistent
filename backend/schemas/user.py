@@ -18,9 +18,7 @@ class UserResponse(BaseModel):
     id: UUID
     full_name: str
     date_of_birth: date
-    phone: str
     email: EmailStr
-    phone_verified: bool
     email_verified: bool
     is_active: bool
     created_at: datetime
