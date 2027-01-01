@@ -187,7 +187,25 @@ function BrandMark({ brand }) {
     instagram: <svg {...common}><defs><linearGradient id="ig-gradient" x1="0" y1="1" x2="1" y2="0"><stop stopColor="#ffca45"/><stop offset=".48" stopColor="#ed397b"/><stop offset="1" stopColor="#7846d8"/></linearGradient></defs><rect x="4" y="4" width="32" height="32" rx="10" fill="url(#ig-gradient)"/><rect x="11" y="11" width="18" height="18" rx="6" fill="none" stroke="white" strokeWidth="2.5"/><circle cx="20" cy="20" r="4.2" fill="none" stroke="white" strokeWidth="2.5"/><circle cx="27" cy="13" r="1.7" fill="white"/></svg>,
     linkedin: <svg {...common}><rect x="4" y="4" width="32" height="32" rx="5" fill="#0a66c2"/><path fill="#fff" d="M11 16h4v13h-4zm2-6a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6M18 16h4v1.8c.7-1.3 2-2.2 4.1-2.2 4.1 0 4.9 2.6 4.9 6V29h-4v-6.6c0-1.6 0-3.6-2.2-3.6s-2.6 1.7-2.6 3.5V29h-4Z"/></svg>,
     github: <svg {...common}><path fill="#e8eef8" d="M20 3a17 17 0 0 0-5.4 33.1c.9.2 1.2-.4 1.2-.8v-3.1c-4.9 1.1-5.9-2.1-5.9-2.1-.8-2-2-2.5-2-2.5-1.6-1.1.1-1.1.1-1.1 1.8.1 2.7 1.8 2.7 1.8 1.6 2.7 4.1 1.9 5.1 1.5.2-1.1.6-1.9 1.1-2.3-3.9-.4-8-2-8-8.6 0-1.9.7-3.4 1.8-4.6-.2-.4-.8-2.2.2-4.5 0 0 1.5-.5 4.7 1.8a16 16 0 0 1 8.6 0c3.2-2.3 4.7-1.8 4.7-1.8 1 2.3.4 4.1.2 4.5 1.1 1.2 1.8 2.7 1.8 4.6 0 6.6-4.1 8.2-8 8.6.6.5 1.2 1.5 1.2 3v4.8c0 .4.3 1 1.2.8A17 17 0 0 0 20 3Z"/></svg>,
-    whatsapp: <svg {...common}><circle cx="20" cy="20" r="17" fill="#25d366"/><path d="M11 29 12.5 24A11 11 0 1 1 17 28.5Z" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinejoin="round"/><path d="M15 13c-.6-.8-1.4-.5-1.8.1-.8 1.2-.7 3 .4 4.8 1.5 2.5 4 4.7 7.2 5.6 1.5.4 3.2-.7 3.6-1.9.2-.6-.1-.9-.6-1.2l-2.4-1.1c-.5-.2-.8-.1-1.1.3l-.9 1c-1.5-.6-3.3-2.1-4-3.5l.8-.9c.3-.4.4-.7.1-1.2Z" fill="#fff"/></svg>,
+    whatsapp:   <svg {...common}>
+    <circle cx="20" cy="20" r="17" fill="#25D366" />
+    <path
+      d="M10.5 29.5 12 24A11 11 0 1 1 16 28l-5.5 1.5Z"
+      fill="none"
+      stroke="#fff"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M15 13.5c-.6-.6-1.2-.4-1.5.1-.7.8-.7 2-.2 3.3
+      1.2 2.7 3.5 5 6.3 6.2 1.3.6 2.5.4 3.3-.3
+      .5-.4.5-.9.1-1.3l-2-1.5c-.4-.3-.8-.3-1.1.1l-.8.9
+      c-1.3-.6-2.6-1.8-3.3-3.1l.8-.9c.3-.4.3-.7 0-1.1Z"
+      fill="#fff"
+    />
+  </svg>
+),
   }
   return <span className={`integration-brand brand-${brand}`}>{marks[brand]}</span>
 }
