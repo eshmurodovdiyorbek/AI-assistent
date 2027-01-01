@@ -1,4 +1,4 @@
-
+import './RightPanel.css'
 function QuickBrandIcon({ brand, label, onClick }) {
   const icons = {
     gmail: (
