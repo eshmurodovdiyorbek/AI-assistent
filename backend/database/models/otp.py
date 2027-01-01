@@ -86,3 +86,10 @@ class OTP(Base):
         onupdate=func.now(),
         nullable=False
     )
+
+    purpose: Mapped[str] = mapped_column(
+        String(50),
+        default="email_verification",
+        server_default="email_verification",
+        nullable=False,
+    )
