@@ -150,6 +150,91 @@ class AuthService:
             email=user.email,
         )
 
+    async def forgot_password(
+            self,
+            email: str,
+    ) -> dict:
+
+        normalized_email = email.strip().lower()
+
+        user = self.user_repository.get_by_email(
+            email=normalized_email
+        )
+
+        if (
+                user is None
+                or not user.email_verified
+                or not user.is_active
+        ):
+            return {
+                "message": (
+                    "If the account exists, "
+                    "a password reset code has been sent."
+                )
+            }
+
+        await self.otp_service.send_otp(
+            user_id=user.id,
+            email=user.email,
+            purpose="password_reset",
+        )
+
+        return {
+            "message": (
+                "If the account exists, "
+                "a password reset code has been sent."
+            )
+        }
+
+    def reset_password(
+            self,
+            email: str,
+            code: str,
+            new_password: str,
+    ) -> bool:
+
+        normalized_email = email.strip().lower()
+
+        user = self.user_repository.get_by_email(
+            email=normalized_email
+        )
+
+        if user is None:
+            raise ValueError(
+                "Invalid email or verification code."
+            )
+
+        if not user.email_verified or not user.is_active:
+            raise ValueError(
+                "This account cannot reset its password."
+            )
+
+        self.otp_service.verify_otp(
+            user_id=user.id,
+            code=code,
+            purpose="password_reset",
+        )
+
+        try:
+
+            hashed_password = self.password_hasher.hash(
+                new_password
+            )
+
+            user.password_hash = hashed_password
+
+            self.session_repository.delete_by_user_id(
+                user_id=user.id
+            )
+
+            self.db.commit()
+
+        except Exception:
+
+            self.db.rollback()
+            raise
+
+        return True
 
     def login(
         self,
