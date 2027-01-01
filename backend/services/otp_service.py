@@ -80,12 +80,22 @@ class OTPService:
         except VerificationError:
             return False
 
-
     async def send_otp(
-        self,
-        user_id: UUID,
-        email: str,
+            self,
+            user_id: UUID,
+            email: str,
+            purpose: str = "email_verification",
     ) -> dict:
+
+        allowed_purposes = {
+            "email_verification",
+            "password_reset",
+        }
+
+        if purpose not in allowed_purposes:
+            raise ValueError(
+                "OTP purpose noto'g'ri."
+            )
 
         now = datetime.now(timezone.utc)
 
@@ -96,14 +106,13 @@ class OTPService:
         if otp is not None:
 
             next_send_time = (
-                otp.last_sent_at
-                + timedelta(
-                    seconds=self.RESEND_COOLDOWN_SECONDS
-                )
+                    otp.last_sent_at
+                    + timedelta(
+                seconds=self.RESEND_COOLDOWN_SECONDS
+            )
             )
 
             if now < next_send_time:
-
                 remaining = int(
                     (next_send_time - now).total_seconds()
                 )
@@ -116,14 +125,13 @@ class OTPService:
         if otp is not None:
 
             hour_end = (
-                otp.window_started_at
-                + timedelta(hours=1)
+                    otp.window_started_at
+                    + timedelta(hours=1)
             )
 
             if now < hour_end:
 
                 if otp.send_count >= self.MAX_SENDS_PER_HOUR:
-
                     remaining = int(
                         (hour_end - now).total_seconds()
                     )
@@ -155,6 +163,7 @@ class OTPService:
             minutes=self.OTP_EXPIRE_MINUTES
         )
 
+        # 6. OTP ma'lumotlarini tayyorlash
         otp_data = {
             "code_hash": code_hash,
             "expires_at": expires_at,
@@ -163,6 +172,7 @@ class OTPService:
             "window_started_at": window_started_at,
             "send_count": send_count,
             "used_at": None,
+            "purpose": purpose,
         }
 
         try:
@@ -181,23 +191,47 @@ class OTPService:
                     otp_data=otp_data,
                 )
 
-            subject = "Diyorbek AI - Email verification"
+            if purpose == "email_verification":
 
-            body = f"""
-Hello!
+                subject = "Diyorbek AI - Email verification"
 
-Welcome to Diyorbek AI.
+                body = f"""
+    Hello!
 
-Your email verification code:
+    Welcome to Diyorbek AI.
 
-{code}
+    Your email verification code:
 
-This code expires in {self.OTP_EXPIRE_MINUTES} minutes.
+    {code}
 
-Please do not share this code with anyone.
+    This code expires in {self.OTP_EXPIRE_MINUTES} minutes.
 
-Diyorbek AI Team
-"""
+    Please do not share this code with anyone.
+
+    Diyorbek AI Team
+    """
+
+            else:
+
+                subject = "Diyorbek AI - Password reset"
+
+                body = f"""
+    Hello!
+
+    You requested to reset your Diyorbek AI password.
+
+    Your password reset code:
+
+    {code}
+
+    This code expires in {self.OTP_EXPIRE_MINUTES} minutes.
+
+    If you did not request this action, please ignore this email.
+
+    Please do not share this code with anyone.
+
+    Diyorbek AI Team
+    """
 
             await self.email_service.send_email(
                 recipient=email,
@@ -208,13 +242,18 @@ Diyorbek AI Team
             self.db.commit()
 
         except Exception:
+
             self.db.rollback()
             raise
 
         return {
-            "message": "Verification code sent to your email.",
+            "message": (
+                "Verification code sent to your email."
+                if purpose == "email_verification"
+                else "Password reset code sent to your email."
+            ),
             "expires_in_seconds": (
-                self.OTP_EXPIRE_MINUTES * 60
+                    self.OTP_EXPIRE_MINUTES * 60
             ),
             "resend_after_seconds": (
                 self.RESEND_COOLDOWN_SECONDS
@@ -222,15 +261,27 @@ Diyorbek AI Team
         }
 
     def verify_otp(
-        self,
-        user_id: UUID,
-        code: str,
+            self,
+            user_id: UUID,
+            code: str,
+            purpose: str = "email_verification",
     ) -> bool:
 
+        # 1. Purpose tekshirish
+        allowed_purposes = {
+            "email_verification",
+            "password_reset",
+        }
+
+        if purpose not in allowed_purposes:
+            raise ValueError(
+                "OTP purpose noto'g'ri."
+            )
+
         if (
-            not isinstance(code, str)
-            or len(code) != self.OTP_LENGTH
-            or not code.isdigit()
+                not isinstance(code, str)
+                or len(code) != self.OTP_LENGTH
+                or not code.isdigit()
         ):
             raise ValueError(
                 "OTP kod 6 ta raqamdan iborat bo'lishi kerak."
@@ -243,6 +294,11 @@ Diyorbek AI Team
         if otp is None:
             raise ValueError(
                 "Tasdiqlash kodi topilmadi."
+            )
+
+        if otp.purpose != purpose:
+            raise ValueError(
+                "Bu kod ushbu amal uchun mo'ljallanmagan."
             )
 
         if otp.used_at is not None:
@@ -270,7 +326,6 @@ Diyorbek AI Team
             code_hash=otp.code_hash,
         )
 
-        # Incorrect code
         if not is_valid:
 
             new_attempts = otp.attempts + 1
@@ -306,15 +361,8 @@ Diyorbek AI Team
                 f"{self.MAX_ATTEMPTS - new_attempts}"
             )
 
-        try:
-            self.otp_repository.delete_by_user_id(
-                user_id=user_id
-            )
-
-            self.db.commit()
-
-        except Exception:
-            self.db.rollback()
-            raise
+        self.otp_repository.delete_by_user_id(
+            user_id=user_id
+        )
 
         return True
