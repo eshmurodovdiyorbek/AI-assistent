@@ -68,3 +68,10 @@ class User(Base):
         onupdate=func.now(),
         nullable=False
     )
+
+    has_received_welcome: Mapped[bool] = mapped_column(
+        Boolean,
+        default=False,
+        nullable=False
+    )
+
