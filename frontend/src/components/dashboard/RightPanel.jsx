@@ -1,5 +1,7 @@
-import './RightPanel.css'
 
+import "./RightPanel.css";
+
+// Integratsiya ikonkalari
 function QuickBrandIcon({ brand, label, onClick }) {
   const icons = {
     gmail: (
@@ -12,7 +14,6 @@ function QuickBrandIcon({ brand, label, onClick }) {
       </>
     ),
 
-    // WhatsApp — yashil konturli original ko‘rinish
     whatsapp: (
       <>
         <path
@@ -24,10 +25,7 @@ function QuickBrandIcon({ brand, label, onClick }) {
           strokeLinejoin="round"
         />
         <path
-          d="M15.2 13.4c-.5-.5-1.1-.4-1.5.1-.7.8-.8 2-.3 3.2
-          1.2 2.8 3.6 5.2 6.4 6.3 1.3.6 2.5.4 3.3-.3
-          .5-.4.5-.9.1-1.3l-1.8-1.5c-.4-.3-.8-.3-1.1.1l-.8.9
-          c-1.4-.6-2.6-1.8-3.3-3.1l.8-.9c.3-.4.3-.7 0-1.1Z"
+          d="M15.2 13.4c-.5-.5-1.1-.4-1.5.1-.7.8-.8 2-.3 3.2 1.2 2.8 3.6 5.2 6.4 6.3 1.3.6 2.5.4 3.3-.3.5-.4.5-.9.1-1.3l-1.8-1.5c-.4-.3-.8-.3-1.1.1l-.8.9c-1.4-.6-2.6-1.8-3.3-3.1l.8-.9c.3-.4.3-.7 0-1.1Z"
           fill="#25D366"
         />
       </>
@@ -67,14 +65,17 @@ function QuickBrandIcon({ brand, label, onClick }) {
     linkedin: (
       <>
         <rect x="4" y="4" width="32" height="32" rx="5" fill="#0a66c2" />
-        <path fill="white" d="M11 16h4v13h-4zm2-6a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6M18 16h4v1.8c.7-1.3 2-2.2 4.1-2.2 4.1 0 4.9 2.6 4.9 6V29h-4v-6.6c0-1.6 0-3.6-2.2-3.6s-2.6 1.7-2.6 3.5V29h-4Z" />
+        <path
+          fill="white"
+          d="M11 16h4v13h-4zm2-6a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6M18 16h4v1.8c.7-1.3 2-2.2 4.1-2.2 4.1 0 4.9 2.6 4.9 6V29h-4v-6.6c0-1.6 0-3.6-2.2-3.6s-2.6 1.7-2.6 3.5V29h-4Z"
+        />
       </>
     ),
 
     github: (
       <path
         fill="#e8eef8"
-        d="M20 3a17 17 0 0 0-5.4 33.1c.9.2 1.2-.4 1.2-.8v-3.1c-4.9 1.1-5.9-2.1-5.9-2.1-.8-2-2-2.5-2-2.5-1.6-1.1.1-1.1.1-1.1 1.8.1 2.7 1.8 2.7 1.8 1.6 2.7 4.1 1.9 5.1 1.5.2-1.1.6-1.9 1.1-2.3-3.9-.4-8-2-8-8.6 0-1.9.7-3.4 1.8-4.6-.2-.4-.8-2.2.2-4.5 0 0 1.5-.5 4.7 1.8a16 16 0 0 1 8.6 0c3.2-2.3 4.7-1.8 4.7-1.8 1 2.3.4 4.1.2 4.5 1.1 1.2 1.8 2.7 1.8 4.6 0 6.6-4.1 8.2-8 8.6.6.5 1.2 1.5 1.2 3v4.8c0 .4.3 1 1.2.8A17 17 0 0 0 20 3Z"
+        d="M20 3a17 17 0 0 0-5.4 33.1c.9.2 1.2-.4 1.2-.8v-3.1c-4.9 1.1-5.9-2.1-5.9-2.1-.8-1.9-2-2.5-2-2.5-1.6-1.1.1-1.1.1-1.1 1.8.1 2.7 1.8 2.7 1.8 1.6 2.7 4.1 1.9 5.1 1.5.2-1.1.6-1.9 1.1-2.3-3.9-.4-8-2-8-8.6 0-1.9.7-3.4 1.8-4.6-.2-.4-.8-2.2.2-4.5 0 0 1.5-.5 4.7 1.8a16 16 0 0 1 8.6 0c3.2-2.3 4.7-1.8 4.7-1.8 1 2.3.4 4.1.2 4.5 1.1 1.2 1.8 2.7 1.8 4.6 0 6.6-4.1 8.2-8 8.6.6.5 1.2 1.5 1.2 3v4.8c0 .4.3 1 1.2.8A17 17 0 0 0 20 3Z"
       />
     ),
 
@@ -86,14 +87,14 @@ function QuickBrandIcon({ brand, label, onClick }) {
         <text x="20" y="31" textAnchor="middle" fontSize="14" fontWeight="700" fill="#4285f4">31</text>
       </>
     ),
-  }
+  };
 
   return (
     <button
       className={`quick-brand-icon quick-brand-${brand}`}
       type="button"
-      title={`Open ${label} integrations`}
-      aria-label={`Open ${label} integrations`}
+      title={label}
+      aria-label={label}
       onClick={onClick}
     >
       <svg viewBox="0 0 40 40" aria-hidden="true">
@@ -101,31 +102,154 @@ function QuickBrandIcon({ brand, label, onClick }) {
       </svg>
       <span>{label}</span>
     </button>
-  )
+  );
 }
 
-<div className="quick-integrations">
-  <QuickBrandIcon brand="gmail" label="Gmail"
-    onClick={() => onNavigate("Integrations")} />
 
-  <QuickBrandIcon brand="whatsapp" label="WhatsApp"
-    onClick={() => onNavigate("Integrations")} />
+// O'ng tomondagi panel
+function RightPanel({
+  onNavigate = () => {},
+  userName = "Diyorbek",
+  pendingTasks = 0,
+  completedTasks = 0,
+  savedNotes = 0,
+  connectedServices = 0,
+}) {
+  return (
+    <aside className="right-panel">
 
-  <QuickBrandIcon brand="telegram" label="Telegram"
-    onClick={() => onNavigate("Integrations")} />
+      <div className="right-panel-heading">
+        <h2>Overview</h2>
+        <span>Today</span>
+      </div>
 
-  <QuickBrandIcon brand="youtube" label="YouTube"
-    onClick={() => onNavigate("Integrations")} />
+      {/* Workspace */}
+      <section className="right-panel-card workspace-card">
 
-  <QuickBrandIcon brand="instagram" label="Instagram"
-    onClick={() => onNavigate("Integrations")} />
+        <div className="workspace-label">
+          ✦ YOUR WORKSPACE
+        </div>
 
-  <QuickBrandIcon brand="linkedin" label="LinkedIn"
-    onClick={() => onNavigate("Integrations")} />
+        <h3>Good to see you, {userName}.</h3>
 
-  <QuickBrandIcon brand="github" label="GitHub"
-    onClick={() => onNavigate("Integrations")} />
+        <p>
+          Your personal assistant is connected and ready to help.
+        </p>
 
-  <QuickBrandIcon brand="calendar" label="Calendar"
-    onClick={() => onNavigate("Integrations")} />
-</div>
+        {/* 8 ta integratsiya */}
+        <div className="quick-integrations">
+
+          <QuickBrandIcon
+            brand="gmail"
+            label="Gmail"
+            onClick={() => onNavigate("Integrations")}
+          />
+
+          <QuickBrandIcon
+            brand="whatsapp"
+            label="WhatsApp"
+            onClick={() => onNavigate("Integrations")}
+          />
+
+          <QuickBrandIcon
+            brand="telegram"
+            label="Telegram"
+            onClick={() => onNavigate("Integrations")}
+          />
+
+          <QuickBrandIcon
+            brand="youtube"
+            label="YouTube"
+            onClick={() => onNavigate("Integrations")}
+          />
+
+          <QuickBrandIcon
+            brand="instagram"
+            label="Instagram"
+            onClick={() => onNavigate("Integrations")}
+          />
+
+          <QuickBrandIcon
+            brand="linkedin"
+            label="LinkedIn"
+            onClick={() => onNavigate("Integrations")}
+          />
+
+          <QuickBrandIcon
+            brand="github"
+            label="GitHub"
+            onClick={() => onNavigate("Integrations")}
+          />
+
+          <QuickBrandIcon
+            brand="calendar"
+            label="Calendar"
+            onClick={() => onNavigate("Integrations")}
+          />
+
+        </div>
+
+        <div className="workspace-status">
+          <span>Workspace status</span>
+          <span className="status-active">● Active</span>
+        </div>
+
+      </section>
+
+      {/* Tasks */}
+      <section className="right-panel-card">
+
+        <div className="right-panel-card-heading">
+          <h3>Tasks</h3>
+          <button onClick={() => onNavigate("Tasks")}>
+            View all →
+          </button>
+        </div>
+
+        <div className="task-number">
+          {pendingTasks}
+          <span> pending</span>
+        </div>
+
+        <p>{completedTasks} completed</p>
+
+      </section>
+
+      {/* Notes */}
+      <section className="right-panel-card">
+
+        <div className="right-panel-card-heading">
+          <h3>Quick notes</h3>
+          <button onClick={() => onNavigate("Notes")}>
+            Open →
+          </button>
+        </div>
+
+        <div className="task-number">
+          {savedNotes}
+          <span> saved</span>
+        </div>
+
+        <p>Your ideas in one place</p>
+
+      </section>
+
+      {/* Integrations */}
+      <section className="right-panel-card">
+
+        <div className="right-panel-card-heading">
+          <h3>Integrations</h3>
+          <button onClick={() => onNavigate("Integrations")}>
+            Manage →
+          </button>
+        </div>
+
+        <p>{connectedServices} connected services</p>
+
+      </section>
+
+    </aside>
+  );
+}
+
+export default RightPanel;

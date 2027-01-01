@@ -1,62 +1,79 @@
-.right-dashboard { display:flex; flex-direction:column; gap:14px; }.right-panel-heading { display:flex; align-items:center; justify-content:space-between; padding:3px 2px 2px; }.right-panel-heading h2 { margin:0; color:#e5edfb; font-size:15px; }.right-panel-heading span { color:#7586a1; font-size:10px; }
-.overview-card { padding:17px; border:1px solid #1d2c46; border-radius:14px; background:#0d1728; }.profile-overview { padding:19px; background:linear-gradient(145deg,#142b4b,#0d1728 78%); }.overview-card-title { display:flex; align-items:center; gap:8px; color:#8297b8; font-size:8px; font-weight:700; letter-spacing:1px; }.mini-icon { display:grid; place-items:center; width:23px; height:23px; border-radius:7px; color:#a8caff; background:#244775; font-size:12px; }.profile-overview h3 { margin:18px 0 8px; color:#eef4ff; font-size:19px; line-height:1.35; letter-spacing:-.5px; }.profile-overview p { margin:0 0 18px; color:#8b9bb5; font-size:10px; line-height:1.6; }.workspace-line { display:flex; justify-content:space-between; padding-top:12px; border-top:1px solid #29405f; color:#7f91ad; font-size:9px; }.workspace-line strong { color:#75d9b1; font-size:9px; font-weight:500; }.workspace-line i { display:inline-block; width:6px; height:6px; margin-right:4px; border-radius:50%; background:#58d5a5; }
-.card-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; }.card-heading h3 { margin:0; color:#dce7f8; font-size:11px; }.card-heading button { border:0; background:none; color:#77a9f5; font-size:9px; }.overview-number { margin-top:16px; color:#eff5ff; font-size:25px; font-weight:700; }.overview-number span { color:#8393ad; font-size:10px; font-weight:400; }.card-subtext { margin:5px 0 12px; color:#71819b; font-size:9px; }.mini-progress { height:4px; overflow:hidden; border-radius:4px; background:#1d2d46; }.mini-progress span { display:block; height:100%; border-radius:4px; background:#4e91f4; }.integration-status { display:flex; align-items:center; gap:8px; margin-top:15px; color:#7d8da7; font-size:9px; }.integration-dot { width:7px; height:7px; border-radius:50%; background:#e2b45f; }
 
-/* Quick integration icons */
+/* Main right dashboard */
+.right-dashboard,
+.right-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+  color: #eaf2ff;
+}
+
+/* Overview heading */
+.right-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 2px 2px;
+}
+
+.right-panel-heading h2 {
+  margin: 0;
+  color: #e5edfb;
+  font-size: 20px;
+}
+
+.right-panel-heading span {
+  color: #7586a1;
+  font-size: 10px;
+}
+
+/* Cards */
+.overview-card,
+.right-panel-card {
+  padding: 17px;
+  border: 1px solid #1d2c46;
+  border-radius: 14px;
+  background: #0d1728;
+}
+
+.profile-overview,
+.workspace-card {
+  padding: 19px;
+  background: linear-gradient(145deg, #142b4b, #0d1728 78%);
+}
+
+.overview-card-title,
+.workspace-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8297b8;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.profile-overview h3,
+.workspace-card h3 {
+  margin: 18px 0 8px;
+  color: #eef4ff;
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.profile-overview p,
+.workspace-card p {
+  margin: 0 0 18px;
+  color: #8b9bb5;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* Integration icons - 4 columns */
 .quick-integrations {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 7px;
-  margin: 0 0 14px;
-}
-
-.quick-brand-icon {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 9px 3px;
-  border: 1px solid #263b59;
-  border-radius: 10px;
-  color: #a9bad3;
-  background: #10213a;
-  cursor: pointer;
-  transition: 0.2s ease;
-}
-
-.quick-brand-icon:hover {
-  transform: translateY(-2px);
-  border-color: #4774ad;
-  background: #172d4b;
-}
-
-.quick-brand-icon svg {
-  display: block;
-  width: 29px;
-  height: 29px;
-}
-
-.quick-brand-icon span {
-  color: #91a4c0;
-  font-size: 8px;
-  white-space: nowrap;
-}
-
-@media (max-width: 1150px) {
-  .quick-integrations {
-    gap: 5px;
-  }
-
-  .quick-brand-icon {
-    padding-inline: 1px;
-  }
-}
-
-/* Right panel quick integration icons */
-.quick-integrations {
-  display: grid !important;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   width: 100%;
@@ -64,75 +81,21 @@
 }
 
 .quick-brand-icon {
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 7px;
-  min-width: 0;
-  min-height: 68px;
-  padding: 9px 3px;
-  border: 1px solid #263b59;
-  border-radius: 10px;
-  background: #10213a;
-  cursor: pointer;
-}
-
-.quick-brand-icon svg {
-  display: block !important;
-  width: 29px !important;
-  height: 29px !important;
-  flex: none;
-}
-
-.quick-brand-icon span {
-  color: #91a4c0;
-  font-size: 9px;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-.quick-brand-icon:hover {
-  border-color: #4774ad;
-  background: #172d4b;
-  transform: translateY(-2px);
-}
-
-.profile-overview {
-  padding: 19px;
-}
-
-.profile-overview h3 {
-  font-size: 19px;
-}
-
-.profile-overview p {
-  font-size: 10px;
-  line-height: 1.6;
-}
-
-/* All 8 integration shortcuts */
-.quick-integrations {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  margin: 18px 0 15px;
-}
-
-.quick-brand-icon {
-  min-width: 0;
-  min-height: 68px;
   display: flex;
+  min-width: 0;
+  min-height: 70px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 8px 3px;
+  gap: 7px;
+  padding: 8px 2px;
   border: 1px solid #263b59;
   border-radius: 11px;
+  color: #a9bad3;
   background: #10213a;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease,
+    background 0.2s ease;
 }
 
 .quick-brand-icon:hover {
@@ -142,24 +105,131 @@
 }
 
 .quick-brand-icon svg {
-  width: 29px;
-  height: 29px;
-  flex-shrink: 0;
   display: block;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
 }
 
 .quick-brand-whatsapp svg {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
 }
 
 .quick-brand-icon span {
-  color: #91a4c0;
-  font-size: 8px;
+  color: #a8bad3;
+  font-size: 9px;
+  line-height: 1.2;
   text-align: center;
   white-space: nowrap;
 }
 
+/* Workspace status */
+.workspace-status,
+.workspace-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid #29405f;
+  color: #7f91ad;
+  font-size: 10px;
+}
+
+.status-active,
+.workspace-line strong {
+  color: #75d9b1;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.workspace-line i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: #58d5a5;
+}
+
+/* Card headings */
+.card-heading,
+.right-panel-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-heading h3,
+.right-panel-card-heading h3 {
+  margin: 0;
+  color: #dce7f8;
+  font-size: 12px;
+}
+
+.card-heading button,
+.right-panel-card-heading button {
+  border: 0;
+  background: transparent;
+  color: #77a9f5;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+/* Numbers and descriptions */
+.overview-number,
+.task-number {
+  margin-top: 16px;
+  color: #eff5ff;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.overview-number span,
+.task-number span {
+  color: #8393ad;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.card-subtext {
+  margin: 5px 0 12px;
+  color: #71819b;
+  font-size: 9px;
+}
+
+.mini-progress {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #1d2d46;
+}
+
+.mini-progress span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #4e91f4;
+}
+
+.integration-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 15px;
+  color: #7d8da7;
+  font-size: 10px;
+}
+
+.integration-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e2b45f;
+}
+
+/* Responsive */
 @media (max-width: 1150px) {
   .quick-integrations {
     gap: 6px;
@@ -167,5 +237,16 @@
 
   .quick-brand-icon {
     min-height: 64px;
+  }
+}
+
+@media (max-width: 380px) {
+  .quick-brand-icon span {
+    font-size: 8px;
+  }
+
+  .quick-brand-icon svg {
+    width: 26px;
+    height: 26px;
   }
 }
