@@ -65,7 +65,8 @@ class OTPRepository:
             "last_sent_at",
             "window_started_at",
             "send_count",
-            "used_at"
+            "used_at",
+            "purpose"
         }
 
         for key, value in update_data.items():
