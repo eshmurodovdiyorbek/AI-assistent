@@ -53,3 +53,60 @@
     padding-inline: 1px;
   }
 }
+
+/* Right panel quick integration icons */
+.quick-integrations {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin: 16px 0;
+}
+
+.quick-brand-icon {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  min-height: 68px;
+  padding: 9px 3px;
+  border: 1px solid #263b59;
+  border-radius: 10px;
+  background: #10213a;
+  cursor: pointer;
+}
+
+.quick-brand-icon svg {
+  display: block !important;
+  width: 29px !important;
+  height: 29px !important;
+  flex: none;
+}
+
+.quick-brand-icon span {
+  color: #91a4c0;
+  font-size: 9px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.quick-brand-icon:hover {
+  border-color: #4774ad;
+  background: #172d4b;
+  transform: translateY(-2px);
+}
+
+.profile-overview {
+  padding: 19px;
+}
+
+.profile-overview h3 {
+  font-size: 19px;
+}
+
+.profile-overview p {
+  font-size: 10px;
+  line-height: 1.6;
+}
