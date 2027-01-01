@@ -205,7 +205,6 @@ function BrandMark({ brand }) {
       fill="#fff"
     />
   </svg>
-),
   }
   return <span className={`integration-brand brand-${brand}`}>{marks[brand]}</span>
 }
