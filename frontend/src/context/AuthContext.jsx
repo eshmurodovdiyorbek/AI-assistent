@@ -1,3 +1,4 @@
+
 import {
   createContext,
   useCallback,
@@ -16,17 +17,22 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true)
   const [authError, setAuthError] = useState('')
 
+  // Foydalanuvchi profilini olish
   const refreshUser = useCallback(async () => {
     if (!authStorage.isAuthenticated()) {
       setUser(null)
       return null
     }
+
     const profile = await authService.getProfile()
+
     setUser(profile)
     setAuthError('')
+
     return profile
   }, [])
 
+  // Ilova ishga tushganda sessiyani tekshirish
   useEffect(() => {
     let active = true
 
@@ -34,13 +40,23 @@ export function AuthProvider({ children }) {
       try {
         if (authStorage.isAuthenticated()) {
           const profile = await authService.getProfile()
-          if (active) setUser(profile)
+
+          if (active) {
+            setUser(profile)
+          }
         }
       } catch (error) {
-        if (error.status === 401 || error.status === 403) authStorage.clearTokens()
-        if (active) setAuthError(error.message)
+        if (error.status === 401 || error.status === 403) {
+          authStorage.clearTokens()
+        }
+
+        if (active) {
+          setAuthError(error.message)
+        }
       } finally {
-        if (active) setLoading(false)
+        if (active) {
+          setLoading(false)
+        }
       }
     }
 
@@ -51,6 +67,7 @@ export function AuthProvider({ children }) {
     }
 
     window.addEventListener('diyorbek:auth-expired', onExpired)
+
     initialize()
 
     return () => {
@@ -59,11 +76,13 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
-  const login = async (phone, password) => {
+  // Email orqali login
+  const login = async (email, password) => {
     setLoading(true)
     setAuthError('')
+
     try {
-      await authService.login(phone, password)
+      await authService.login(email, password)
       return await refreshUser()
     } catch (error) {
       authStorage.clearTokens()
@@ -74,8 +93,10 @@ export function AuthProvider({ children }) {
     }
   }
 
+  // Yangi foydalanuvchini ro'yxatdan o'tkazish
   const register = async (userData) => {
     setAuthError('')
+
     try {
       return await authService.register(userData)
     } catch (error) {
@@ -84,50 +105,109 @@ export function AuthProvider({ children }) {
     }
   }
 
-  const verifyPhone = async (phone, code) => {
+  // Email tasdiqlash
+  const verifyEmail = async (email, code) => {
     setAuthError('')
+
     try {
-      return await authService.verifyPhone(phone, code)
+      return await authService.verifyEmail(email, code)
     } catch (error) {
       setAuthError(error.message)
       throw error
     }
   }
 
-  const resendOtp = (phone) => authService.resendOtp(phone)
-
-  const updateUser = (nextUser) => setUser(nextUser)
-
- const logout = async () => {
-  try {
-    await authService.logout()
-  } finally {
-    authStorage.clearTokens()
-    setUser(null)
+  // Emailga OTP kodni qayta yuborish
+  const resendOtp = async (email) => {
     setAuthError('')
+
+    try {
+      return await authService.resendOtp(email)
+    } catch (error) {
+      setAuthError(error.message)
+      throw error
+    }
   }
-}
+
+  // Parolni tiklash uchun kod yuborish
+  const forgotPassword = async (email) => {
+    setAuthError('')
+
+    try {
+      return await authService.forgotPassword(email)
+    } catch (error) {
+      setAuthError(error.message)
+      throw error
+    }
+  }
+
+  // Yangi parolni o'rnatish
+  const resetPassword = async (email, code, newPassword) => {
+    setAuthError('')
+
+    try {
+      return await authService.resetPassword(
+        email,
+        code,
+        newPassword
+      )
+    } catch (error) {
+      setAuthError(error.message)
+      throw error
+    }
+  }
+
+  const updateUser = (nextUser) => {
+    setUser(nextUser)
+  }
+
+  // Logout
+  const logout = async () => {
+    try {
+      await authService.logout()
+    } finally {
+      authStorage.clearTokens()
+      setUser(null)
+      setAuthError('')
+    }
+  }
 
   const value = {
     user,
     loading,
     authError,
     isAuthenticated: Boolean(user),
+
     login,
     register,
-    verifyPhone,
+
+    verifyEmail,
     resendOtp,
+
+    forgotPassword,
+    resetPassword,
+
     refreshUser,
     updateUser,
     logout,
   }
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  )
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const context = useContext(AuthContext)
-  if (!context) throw new Error('useAuth AuthProvider ichida ishlatilishi kerak.')
+
+  if (!context) {
+    throw new Error(
+      'useAuth AuthProvider ichida ishlatilishi kerak.'
+    )
+  }
+
   return context
 }
