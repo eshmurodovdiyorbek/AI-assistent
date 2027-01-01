@@ -26,6 +26,8 @@ from backend.schemas.auth import (
     VerifyEmailRequest,
     LoginRequest,
     TokenResponse,
+    ForgotPasswordRequest,
+    ResetPasswordRequest
 )
 
 
@@ -177,7 +179,51 @@ async def resend_otp(
             detail="Email service is currently unavailable.",
         )
 
+@router.post("/forgot-password")
+async def forgot_password(
+    request_data: ForgotPasswordRequest,
+    auth_service: AuthService = Depends(get_auth_service),
+):
 
+    try:
+        return await auth_service.forgot_password(
+            email=str(request_data.email),
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=str(error),
+        )
+
+    except RuntimeError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Email service is currently unavailable.",
+        )
+
+@router.post("/reset-password")
+def reset_password(
+    request_data: ResetPasswordRequest,
+    auth_service: AuthService = Depends(get_auth_service),
+):
+
+    try:
+        auth_service.reset_password(
+            email=str(request_data.email),
+            code=request_data.code,
+            new_password=request_data.new_password,
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(error),
+        )
+
+    return {
+        "message": "Password successfully reset.",
+    }
 @router.post(
     "/login",
     response_model=TokenResponse,
