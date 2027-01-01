@@ -371,6 +371,16 @@ export default function AssistantPanel({
           }}
         >
 
+          <button
+            type="button"
+            className={`mic-button ${listening ? 'recording' : ''}`}
+            onClick={onListen}
+            title="Speak to assistant"
+            aria-label="Use microphone"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.8" width="6" height="12" rx="3"/><path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.8V21m-3.5 0h7"/></svg>
+          </button>
+
           <input
             value={input}
             onChange={(event) => setInput(event.target.value)}
@@ -386,28 +396,11 @@ export default function AssistantPanel({
             aria-label={showCamera ? 'Close camera' : 'Open camera'}
             aria-expanded={showCamera}
           >
-            📷
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3l1.5-2h7l1.5 2h3a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18V9A1.5 1.5 0 0 1 5 7.5Z"/><circle cx="12" cy="13" r="3.5"/></svg>
           </button>
 
-          <button
-            type="button"
-            className={`mic-button ${
-              listening ? 'recording' : ''
-            }`}
-            onClick={onListen}
-            title="Speak to assistant"
-            aria-label="Use microphone"
-          >
-            🎙
-          </button>
-
-          <button
-            type="submit"
-            className="send-button"
-            disabled={!input.trim()}
-            aria-label="Send message"
-          >
-            ➤
+          <button type="submit" className="send-button" disabled={!input.trim()} aria-label="Send message">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 17 8-17 8 3-8-3-8Z"/><path d="M7 12h14"/></svg>
           </button>
 
         </form>

@@ -167,15 +167,30 @@ export function CalendarPage({ events, loading, error, onCreate, onDelete }) {
 }
 
 const platforms = [
-  { id: 'gmail', name: 'Gmail', icon: '✉', description: 'Read and search your Gmail messages. OAuth connection is available.' },
-  { id: 'google_calendar', name: 'Google Calendar', icon: '◷', description: 'Connect a Google Calendar account using an access token.' },
-  { id: 'telegram', name: 'Telegram', icon: '➤', description: 'Connect your Telegram bot.' },
-  { id: 'youtube', name: 'YouTube', icon: '▶', description: 'Connect your YouTube account.' },
-  { id: 'instagram', name: 'Instagram', icon: '◎', description: 'Connect an Instagram professional account.' },
-  { id: 'linkedin', name: 'LinkedIn', icon: 'in', description: 'Connect your LinkedIn account.' },
-  { id: 'github', name: 'GitHub', icon: '⌘', description: 'Connect your GitHub account.' },
-  { id: 'whatsapp', name: 'WhatsApp', icon: '◉', description: 'Connect WhatsApp Business.' },
+  { id: 'gmail', name: 'Gmail', brand: 'gmail', description: 'Read and search your Gmail messages. OAuth connection is available.' },
+  { id: 'google_calendar', name: 'Google Calendar', brand: 'calendar', description: 'Connect a Google Calendar account using an access token.' },
+  { id: 'telegram', name: 'Telegram', brand: 'telegram', description: 'Connect your Telegram bot.' },
+  { id: 'youtube', name: 'YouTube', brand: 'youtube', description: 'Connect your YouTube account.' },
+  { id: 'instagram', name: 'Instagram', brand: 'instagram', description: 'Connect an Instagram professional account.' },
+  { id: 'linkedin', name: 'LinkedIn', brand: 'linkedin', description: 'Connect your LinkedIn account.' },
+  { id: 'github', name: 'GitHub', brand: 'github', description: 'Connect your GitHub account.' },
+  { id: 'whatsapp', name: 'WhatsApp', brand: 'whatsapp', description: 'Connect WhatsApp Business.' },
 ]
+
+function BrandMark({ brand }) {
+  const common = { viewBox: '0 0 40 40', role: 'img', 'aria-hidden': true }
+  const marks = {
+    gmail: <svg {...common}><path fill="#4285f4" d="M5 29V11l4-3 11 9 11-9 4 3v18h-6V15L20 22 11 15v14Z"/><path fill="#34a853" d="M5 11 9 8l2 2v19H5Z"/><path fill="#ea4335" d="m31 8 4 3v18h-6V10Z"/><path fill="#fbbc04" d="m5 11 4-3 11 9-4 3Z"/><path fill="#c5221f" d="m20 17 11-9 4 3-15 12Z"/></svg>,
+    calendar: <svg {...common}><rect x="6" y="8" width="28" height="27" rx="5" fill="#fff"/><path d="M6 13a5 5 0 0 1 5-5h18a5 5 0 0 1 5 5v4H6Z" fill="#4285f4"/><path d="M13 5v7M27 5v7" stroke="#4285f4" strokeWidth="3" strokeLinecap="round"/><text x="20" y="29" textAnchor="middle" fontSize="14" fontWeight="700" fill="#4285f4">31</text></svg>,
+    telegram: <svg {...common}><circle cx="20" cy="20" r="17" fill="#29a9e8"/><path d="m9 19 21-8-5 20-7-6-4 3 1-7Z" fill="#fff"/><path d="m15 21 11-7-8 10" fill="#c9eaff"/></svg>,
+    youtube: <svg {...common}><rect x="3" y="9" width="34" height="22" rx="7" fill="#ff0033"/><path d="m17 14 10 6-10 6Z" fill="#fff"/></svg>,
+    instagram: <svg {...common}><defs><linearGradient id="ig-gradient" x1="0" y1="1" x2="1" y2="0"><stop stopColor="#ffca45"/><stop offset=".48" stopColor="#ed397b"/><stop offset="1" stopColor="#7846d8"/></linearGradient></defs><rect x="4" y="4" width="32" height="32" rx="10" fill="url(#ig-gradient)"/><rect x="11" y="11" width="18" height="18" rx="6" fill="none" stroke="white" strokeWidth="2.5"/><circle cx="20" cy="20" r="4.2" fill="none" stroke="white" strokeWidth="2.5"/><circle cx="27" cy="13" r="1.7" fill="white"/></svg>,
+    linkedin: <svg {...common}><rect x="4" y="4" width="32" height="32" rx="5" fill="#0a66c2"/><path fill="#fff" d="M11 16h4v13h-4zm2-6a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6M18 16h4v1.8c.7-1.3 2-2.2 4.1-2.2 4.1 0 4.9 2.6 4.9 6V29h-4v-6.6c0-1.6 0-3.6-2.2-3.6s-2.6 1.7-2.6 3.5V29h-4Z"/></svg>,
+    github: <svg {...common}><path fill="#e8eef8" d="M20 3a17 17 0 0 0-5.4 33.1c.9.2 1.2-.4 1.2-.8v-3.1c-4.9 1.1-5.9-2.1-5.9-2.1-.8-2-2-2.5-2-2.5-1.6-1.1.1-1.1.1-1.1 1.8.1 2.7 1.8 2.7 1.8 1.6 2.7 4.1 1.9 5.1 1.5.2-1.1.6-1.9 1.1-2.3-3.9-.4-8-2-8-8.6 0-1.9.7-3.4 1.8-4.6-.2-.4-.8-2.2.2-4.5 0 0 1.5-.5 4.7 1.8a16 16 0 0 1 8.6 0c3.2-2.3 4.7-1.8 4.7-1.8 1 2.3.4 4.1.2 4.5 1.1 1.2 1.8 2.7 1.8 4.6 0 6.6-4.1 8.2-8 8.6.6.5 1.2 1.5 1.2 3v4.8c0 .4.3 1 1.2.8A17 17 0 0 0 20 3Z"/></svg>,
+    whatsapp: <svg {...common}><circle cx="20" cy="20" r="17" fill="#25d366"/><path d="M11 29 12.5 24A11 11 0 1 1 17 28.5Z" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinejoin="round"/><path d="M15 13c-.6-.8-1.4-.5-1.8.1-.8 1.2-.7 3 .4 4.8 1.5 2.5 4 4.7 7.2 5.6 1.5.4 3.2-.7 3.6-1.9.2-.6-.1-.9-.6-1.2l-2.4-1.1c-.5-.2-.8-.1-1.1.3l-.9 1c-1.5-.6-3.3-2.1-4-3.5l.8-.9c.3-.4.4-.7.1-1.2Z" fill="#fff"/></svg>,
+  }
+  return <span className={`integration-brand brand-${brand}`}>{marks[brand]}</span>
+}
 
 export function IntegrationsPage({ connections, onRefresh, error }) {
   const [selected, setSelected] = useState(null)
@@ -221,15 +236,15 @@ export function IntegrationsPage({ connections, onRefresh, error }) {
     finally { setBusy(false) }
   }
 
-  return <section className="workspace-page">
-    <div className="workspace-card page-card"><div className="workspace-section-head"><div><h2>Connected services</h2><p>Connect external accounts. Tokens are sent directly to your backend and are not saved in browser storage.</p></div><button className="secondary-button" onClick={onRefresh}>Refresh status</button></div>
+  return <section className="workspace-page integrations-page">
+    <div className="workspace-card page-card integrations-shell"><div className="workspace-section-head integrations-heading"><div><span className="eyebrow">YOUR DIGITAL WORKSPACE</span><h2>Connected services</h2><p>Bring your everyday tools together with Diyorbek AI.</p></div><button className="secondary-button" onClick={onRefresh}>↻ &nbsp;Refresh status</button></div>
       <ErrorBanner>{error || localError}</ErrorBanner>
       {notice && <div className="workspace-notice">{notice}</div>}
       <div className="integration-cards">{platforms.map((platform) => {
         const connection = connectedByPlatform.get(platform.id)
         const connected = Boolean(connection?.is_connected)
         return <article className="integration-service-card" key={platform.id}>
-          <div className="integration-card-head"><span className="integration-symbol">{platform.icon}</span><span className={`connection-pill ${connected ? 'connected' : ''}`}>{connected ? 'Connected' : 'Not connected'}</span></div>
+          <div className="integration-card-head"><BrandMark brand={platform.brand} /><span className={`connection-pill ${connected ? 'connected' : ''}`}>{connected ? 'Connected' : 'Not connected'}</span></div>
           <h3>{platform.name}</h3><p>{platform.description}</p>
           {connected && <small className="connected-account">{connection.account_name || connection.account_id || 'Account linked'}</small>}
           <div className="integration-actions">

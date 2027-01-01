@@ -1257,3 +1257,21 @@
     padding: 0;
   }
 }
+
+/* Reference-inspired message composer */
+.assistant-bottom { position: sticky; bottom: 0; z-index: 5; padding: 12px 16px 14px; border-top: 1px solid #1b2d48; background: linear-gradient(180deg, #0b1628f2, #0b1424); }
+.voice-status { min-height: 50px; margin-bottom: 10px; padding: 8px 13px; border: 1px solid #223653; border-radius: 13px; background: #12213a; }
+.composer { display: flex; align-items: center; gap: 9px; min-height: 58px; padding: 7px 8px; border: 1px solid #2a4163; border-radius: 17px; background: #111f35; box-shadow: 0 8px 25px #02081255; }
+.composer input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 0; outline: 0; color: #edf4ff; background: transparent; font: inherit; font-size: 13px; }
+.composer input::placeholder { color: #8294b0; }
+.composer button { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid transparent; border-radius: 12px; color: #a9c9fa; background: #1b2e4b; transition: .2s ease; }
+.composer button:hover { border-color: #42699e; background: #213b60; }
+.composer button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.composer .mic-button { width: 42px; border-radius: 50%; }
+.composer .mic-button.recording { color: #fff; background: #d64e68; box-shadow: 0 0 0 5px #d64e6822; animation: mic-pulse 1.3s infinite; }
+.composer .camera-button { width: 42px; }
+.composer .send-button { color: #fff; background: linear-gradient(135deg,#438cff,#2467dc); box-shadow: 0 5px 16px #2874e855; }
+.composer .send-button:disabled { opacity: .48; cursor: not-allowed; box-shadow: none; }
+.composer-hint { padding-top: 8px; text-align: center; font-size: 9px; }
+@keyframes mic-pulse { 50% { box-shadow: 0 0 0 9px #d64e6810; } }
+@media (max-width: 560px) { .assistant-bottom { padding: 10px; }.composer { gap: 5px; }.composer button { width: 37px; height: 39px; }.composer .mic-button,.composer .camera-button { width: 37px; }.composer input { padding: 0 5px; font-size: 12px; } }
