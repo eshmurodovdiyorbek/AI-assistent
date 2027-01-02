@@ -83,7 +83,7 @@ class SupervisorAgent:
 
 
         self.llm = ChatGroq(
-            model="llama-3.3-70b-versatile",
+            model="openai/gpt-oss-120b",
             temperature=0,
             api_key=settings.GROQ_API_TOKEN
         )

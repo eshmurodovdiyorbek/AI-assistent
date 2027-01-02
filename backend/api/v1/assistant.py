@@ -257,9 +257,13 @@ async def assistant_chat(
             detail=str(error)
         )
 
-    except RuntimeError:
+
+    except RuntimeError as error:
+        import traceback
+        traceback.print_exc()
 
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="AI agentlari bilan ishlashda xatolik yuz berdi."
+            detail=str(error)
+
         )
