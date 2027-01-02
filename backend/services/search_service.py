@@ -1,5 +1,5 @@
 from tavily import TavilyClient
-from backend.config import settings
+from backend.config.settings import settings
 
 
 class SearchService:
