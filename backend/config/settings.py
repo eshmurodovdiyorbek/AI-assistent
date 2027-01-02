@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     DB_USER: str = "postgres"
     DB_PASSWORD: str
 
+    ELEVENLABS_API_KEY: str
+    ELEVENLABS_AGENT_ID: str
 
     JWT_SECRET_KEY : str
     JWT_ALGORITHM : str = "HS256"
@@ -39,5 +41,3 @@ class Settings(BaseSettings):
     )
 
 settings = Settings()
-print("SETTINGS TYPE:", type(settings))
-print("TAVILY KEY EXISTS:", bool(settings.TAVILY_API_KEY))
