@@ -14,10 +14,10 @@ class ElevenLabsService:
         self.api_key = settings.ELEVENLABS_API_KEY
         self.agent_id = settings.ELEVENLABS_AGENT_ID
 
-    async def get_signed_url(self) -> str:
+    async def get_conversation_token(self) -> str:
+
         url = (
-            f"{self.BASE_URL}/convai/conversation/"
-            f"get-signed-url"
+            f"{self.BASE_URL}/convai/conversation/token"
         )
 
         headers = {
@@ -29,7 +29,10 @@ class ElevenLabsService:
         }
 
         try:
-            async with httpx.AsyncClient(timeout=20.0) as client:
+            async with httpx.AsyncClient(
+                timeout=20.0
+            ) as client:
+
                 response = await client.get(
                     url,
                     headers=headers,
@@ -40,15 +43,15 @@ class ElevenLabsService:
 
                 data = response.json()
 
-                signed_url = data.get("signed_url")
+                token = data.get("token")
 
-                if not signed_url:
+                if not token:
                     raise HTTPException(
                         status_code=status.HTTP_502_BAD_GATEWAY,
-                        detail="ElevenLabs signed URL qaytarmadi."
+                        detail="ElevenLabs token qaytarmadi."
                     )
 
-                return signed_url
+                return token
 
         except httpx.HTTPStatusError as error:
             raise HTTPException(
