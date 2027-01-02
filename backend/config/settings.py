@@ -39,3 +39,5 @@ class Settings(BaseSettings):
     )
 
 settings = Settings()
+print("SETTINGS TYPE:", type(settings))
+print("TAVILY KEY EXISTS:", bool(settings.TAVILY_API_KEY))
