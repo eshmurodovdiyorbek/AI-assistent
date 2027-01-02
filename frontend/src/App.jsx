@@ -62,7 +62,7 @@ function App() {
   const [messages, setMessages] = useState([
     toChatMessage(
       'assistant',
-      'Hello! I am Diyorbek AI. You can type a message or use the microphone to talk with me.'
+      'Salom! Men Shaxrezodaman. Menga yozishingiz yoki mikrofon orqali gaplashishingiz mumkin.'
     ),
   ])
 
@@ -73,7 +73,7 @@ function App() {
   const [chatError, setChatError] = useState('')
   const [workspaceLoading, setWorkspaceLoading] = useState(false)
 
-  // ElevenLabs conversation hook
+  // ElevenLabs real-time voice conversation
   const conversation = useConversation({
     onConnect: () => {
       setListening(true)
@@ -86,13 +86,17 @@ function App() {
     },
 
     onMessage: (message) => {
+      // ElevenLabs manages the live voice exchange.
+      // Keep the event available for debugging without duplicating chat messages.
       console.log('ElevenLabs message:', message)
     },
 
     onError: (error) => {
       console.error('ElevenLabs error:', error)
+      setListening(false)
+      setSpeaking(false)
       setChatError(
-        'ElevenLabs ovozli suhbatida xatolik yuz berdi.'
+        'ElevenLabs ovozli suhbatida xatolik yuz berdi. Qayta urinib ko‘ring.'
       )
     },
   })
@@ -251,7 +255,7 @@ function App() {
         setMessages([
           toChatMessage(
             'assistant',
-            `Hello ${userFirstName}! I am Diyorbek AI. How can I help you today?`
+            `Salom, ${userFirstName}! Men Shaxrezodaman. Sizga qanday yordam bera olaman?`
           ),
         ])
       }
@@ -259,7 +263,7 @@ function App() {
       setMessages([
         toChatMessage(
           'assistant',
-          'Hello! I am Diyorbek AI. How can I help you today?'
+          'Salom! Men Shaxrezodaman. Sizga qanday yordam bera olaman?'
         ),
       ])
     }
@@ -289,6 +293,7 @@ function App() {
       }
 
       recognitionRef.current?.stop?.()
+      conversation.endSession?.()
     }
   }, [])
 
@@ -365,50 +370,46 @@ function App() {
     window.speechSynthesis.speak(utterance)
   }, [])
 
-  // Existing browser speech recognition
-  const startListening = useCallback(() => {
-    const SpeechRecognition =
-      window.SpeechRecognition || window.webkitSpeechRecognition
-
-    if (!SpeechRecognition) {
-      setChatError(
-        'Speech recognition is not supported in this browser. Try Chrome.'
-      )
+  // Start/stop the authenticated ElevenLabs voice session.
+  const startListening = useCallback(async () => {
+    if (conversation.status === 'connected') {
+      try {
+        await conversation.endSession()
+      } catch (error) {
+        console.error('ElevenLabs disconnect error:', error)
+        setChatError('Ovozli suhbatni to‘xtatishda xatolik yuz berdi.')
+      }
       return
     }
 
-    if (listening || thinking) return
+    if (conversation.status === 'connecting' || thinking) return
 
-    const recognition = new SpeechRecognition()
+    setChatError('')
 
-    recognition.lang = 'uz-UZ'
-    recognition.interimResults = false
-    recognition.continuous = false
+    try {
+      // Ask for microphone permission from a user-initiated click.
+      const permissionStream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      permissionStream.getTracks().forEach((track) => track.stop())
 
-    recognition.onstart = () => setListening(true)
+      const tokenResponse = await elevenLabsService.getConversationToken()
+      const conversationToken = tokenResponse?.token
 
-    recognition.onend = () => setListening(false)
+      if (!conversationToken) {
+        throw new Error('Backend ElevenLabs conversation token qaytarmadi.')
+      }
 
-    recognition.onerror = (event) => {
+      await conversation.startSession({
+        conversationToken,
+        userId: userId ? String(userId) : undefined,
+      })
+    } catch (error) {
+      console.error('ElevenLabs start error:', error)
       setListening(false)
-
-      if (event.error !== 'aborted') {
-        setChatError(`Microphone error: ${event.error}`)
-      }
+      setChatError(
+        error?.message || 'ElevenLabs bilan ovozli suhbatni boshlab bo‘lmadi.'
+      )
     }
-
-    recognition.onresult = (event) => {
-      const transcript =
-        event.results?.[0]?.[0]?.transcript || ''
-
-      if (transcript) {
-        sendMessage(transcript)
-      }
-    }
-
-    recognitionRef.current = recognition
-    recognition.start()
-  }, [listening, thinking, sendMessage])
+  }, [conversation, thinking, userId])
 
   // Camera image capture
   const handleImageCapture = useCallback((file) => {
@@ -546,7 +547,7 @@ function App() {
     return (
       <div className="app-loading">
         <div className="loading-orbit" />
-        <span>Loading Diyorbek AI...</span>
+        <span>Shaxrezoda yuklanmoqda...</span>
       </div>
     )
   }
@@ -587,7 +588,7 @@ function App() {
             onSend={sendMessage}
             onListen={startListening}
             listening={listening}
-            speaking={speaking}
+            speaking={speaking || conversation.isSpeaking}
             thinking={thinking}
             onSpeak={speak}
             onImageCapture={handleImageCapture}

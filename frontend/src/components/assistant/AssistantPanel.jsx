@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import CameraCapture from '../camera/CameraCapture'
 import './AssistantPanel.css'
 
-function RobotAvatar({ listening, thinking, speaking }) {
+function ShaxrezodaAvatar({ listening, thinking, speaking }) {
   const state = listening
     ? 'listening'
     : thinking
@@ -12,85 +12,43 @@ function RobotAvatar({ listening, thinking, speaking }) {
         ? 'speaking'
         : 'idle'
 
+  const stateLabel = listening
+    ? 'SIZNI TINGLAYAPMAN'
+    : thinking
+      ? 'JAVOB TAYYORLAYAPMAN'
+      : speaking
+        ? 'GAPIRYAPMAN'
+        : 'YORDAM BERISHGA TAYYOR'
+
   return (
     <div
-      className={`robot-stage robot-${state}`}
-      aria-label={`Diyorbek AI robot: ${state}`}
+      className={`shaxrezoda-stage shaxrezoda-${state}`}
+      aria-label={`Shaxrezoda: ${stateLabel}`}
     >
-      <div className="robot-aura" />
-      <div className="robot-halo">
-        <span className="halo-light" />
+      <div className="shaxrezoda-aura" aria-hidden="true" />
+      <div className="shaxrezoda-halo" aria-hidden="true" />
+      <div className="shaxrezoda-portrait-wrap">
+        <img
+          className="shaxrezoda-portrait"
+          src="/shaxrezoda-avatar.png"
+          alt="Shaxrezoda — Diyorbek AI ovozli yordamchisi"
+        />
+        <span className="shaxrezoda-live-dot" aria-hidden="true" />
       </div>
 
-      <div className="robot-avatar">
-        {/* Robot bosh qismi */}
-        <div className="robot-head">
-          <div className="robot-head-highlight" />
-
-          <div className="robot-ear robot-ear-left">
-            <span />
-          </div>
-
-          <div className="robot-ear robot-ear-right">
-            <span />
-          </div>
-
-          <div className="robot-visor">
-            <div className="robot-eye robot-eye-left">
-              <span />
-            </div>
-
-            <div className="robot-eye robot-eye-right">
-              <span />
-            </div>
-
-            <div className="robot-mouth">
-              <span />
-            </div>
-          </div>
-        </div>
-
-        {/* Bo'yin */}
-        <div className="robot-neck">
-          <span />
-        </div>
-
-        {/* Yelka va ko'krak */}
-        <div className="robot-upper-body">
-          <div className="robot-shoulder robot-shoulder-left" />
-          <div className="robot-shoulder robot-shoulder-right" />
-
-          <div className="robot-chest">
-            <div className="robot-chest-inner">
-              <div className="robot-core">
-                <span>✧</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Robot holati */}
-      <div className="robot-state-label">
+      <div className="shaxrezoda-state-label">
         <span className="state-pulse" />
-        {listening
-          ? 'I AM LISTENING'
-          : thinking
-            ? 'THINKING'
-            : speaking
-              ? 'SPEAKING'
-              : 'READY TO ASSIST'}
+        {stateLabel}
       </div>
 
-      {/* Ovoz animatsiyasi */}
       {speaking && (
-        <div className="robot-sound-wave" aria-hidden="true">
-          {Array.from({ length: 19 }, (_, index) => (
+        <div className="shaxrezoda-sound-wave" aria-hidden="true">
+          {Array.from({ length: 21 }, (_, index) => (
             <i
               key={index}
               style={{
-                '--bar-height': `${9 + ((index * 17) % 25)}px`,
-                '--bar-delay': `${index * 40}ms`,
+                '--bar-height': `${8 + ((index * 13) % 27)}px`,
+                '--bar-delay': `${index * 35}ms`,
               }}
             />
           ))}
@@ -132,7 +90,7 @@ export default function AssistantPanel({
       {/* Yuqori panel */}
       <div className="assistant-panel-top">
         <div className="online-dot" />
-        <span>DIYORBEK AI · LIVE ASSISTANT</span>
+        <span>DIYORBEK AI · SHAXREZODA</span>
         <span className="secure-label">● Private workspace</span>
       </div>
 
@@ -140,7 +98,7 @@ export default function AssistantPanel({
       <div className="assistant-hero">
 
         <div className="hero-greeting">
-          Hello, <span>I`m Diyorbek<br />AI agent</span> 👋
+          Hello, <span>I’m Shaxrezoda</span> 👋
         </div>
 
         <h2>How can I help you today?</h2>
@@ -191,7 +149,7 @@ export default function AssistantPanel({
             Help me write an email to my team
           </button>
 
-          <RobotAvatar
+          <ShaxrezodaAvatar
             listening={listening}
             thinking={thinking}
             speaking={speaking}
@@ -253,7 +211,7 @@ export default function AssistantPanel({
 
                 <div className="message-meta">
                   {message.role === 'assistant'
-                    ? 'Diyorbek AI'
+                    ? 'Shaxrezoda'
                     : 'You'}
 
                   <span>{message.time}</span>
@@ -288,7 +246,7 @@ export default function AssistantPanel({
               <span />
               <span />
               <span />
-              Diyorbek AI is thinking...
+              Shaxrezoda is thinking...
             </div>
           )}
 
@@ -325,8 +283,8 @@ export default function AssistantPanel({
                 : thinking
                   ? 'Preparing an answer...'
                   : speaking
-                    ? 'Assistant is speaking...'
-                    : 'Ready when you are'}
+                    ? 'Shaxrezoda is speaking...'
+                    : 'Shaxrezoda sizni kutmoqda'}
             </strong>
 
             <span>
@@ -340,9 +298,9 @@ export default function AssistantPanel({
             {listening
               ? 'LISTENING'
               : thinking
-                ? 'THINKING'
+                ? 'O‘YLAYAPMAN'
                 : speaking
-                  ? 'SPEAKING'
+                  ? 'GAPIRYAPMAN'
                   : 'READY'}
           </span>
 
@@ -375,8 +333,8 @@ export default function AssistantPanel({
             type="button"
             className={`mic-button ${listening ? 'recording' : ''}`}
             onClick={onListen}
-            title="Speak to assistant"
-            aria-label="Use microphone"
+            title={listening ? 'Stop voice conversation' : 'Start voice conversation'}
+            aria-label={listening ? 'Stop voice conversation' : 'Start voice conversation'}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.8" width="6" height="12" rx="3"/><path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.8V21m-3.5 0h7"/></svg>
           </button>
@@ -384,8 +342,8 @@ export default function AssistantPanel({
           <input
             value={input}
             onChange={(event) => setInput(event.target.value)}
-            placeholder="Message Diyorbek AI..."
-            aria-label="Message Diyorbek AI"
+            placeholder="Shaxrezoda'ga xabar yozing..."
+            aria-label="Shaxrezoda'ga xabar yozing"
           />
 
           <button
@@ -406,7 +364,9 @@ export default function AssistantPanel({
         </form>
 
         <div className="composer-hint">
-          Connected to Diyorbek AI backend · Your messages are saved to your account
+          {listening
+            ? 'ElevenLabs voice session is active · Press the microphone to stop'
+            : 'Connected to Diyorbek AI backend · Press the microphone to start a voice conversation'}
         </div>
 
       </div>
