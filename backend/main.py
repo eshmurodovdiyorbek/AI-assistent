@@ -15,6 +15,7 @@ from backend.api.v1.notifications import router as notifications_router
 from backend.api.v1.integrations import router as integrations_router
 from backend.api.v1.camera import router as camera_router
 from backend.api.v1.assistant import router as assistant_router
+from backend.api.v1.elevenlabs import router as elevenlabs_router
 
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -88,6 +89,10 @@ app.include_router(
     prefix=API_V1_PREFIX
 )
 
+app.include_router(
+    elevenlabs_router,
+    prefix="/api/v1"
+)
 
 app.include_router(
     notes_router,
