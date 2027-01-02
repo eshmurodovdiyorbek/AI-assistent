@@ -518,7 +518,7 @@ function BrandMark({ brand }) {
   return <span className={`integration-brand brand-${brand}`}>{marks[brand]}</span>
 }
 
-export function IntegrationsPage({ connections, onRefresh, error }) {
+export function IntegrationsPage({ connections, onRefresh, error,onOpenCamera }) {
   const [selected, setSelected] = useState(null)
   const [form, setForm] = useState({
     account_id: '',
@@ -640,14 +640,9 @@ export function IntegrationsPage({ connections, onRefresh, error }) {
                 <div className="integration-actions">
                   {platform.id === 'camera' ? (
                     <button
-                      className="primary-button"
-                      type="button"
-                      onClick={() => {
-                        setNotice(
-                          'Camera dashboard connection is the next step. USB, IP and phone camera management will be added here.'
-                        )
-                        setLocalError('')
-                      }}
+                     className="primary-button"
+                     type="button"
+                     onClick={onOpenCamera}
                     >
                       Manage cameras
                     </button>

@@ -317,9 +317,20 @@ function App() {
   } else if (activePage === 'Calendar') {
     content = <CalendarPage events={events} loading={calendarLoading} error={calendarError} onCreate={createEvent} onDelete={deleteEvent} />
   } else if (activePage === 'Integrations' && selectedIntegration === 'Camera') {
-    content = <CameraManager onBack={() => setSelectedIntegration(null)} />
-  } else if (activePage === 'Integrations') {
-    content = <IntegrationsPage connections={integrations} onRefresh={loadIntegrations} error={integrationError} />
+  content = (
+    <CameraManager
+      onBack={() => setSelectedIntegration(null)}
+    />
+  )
+} else if (activePage === 'Integrations') {
+  content = (
+    <IntegrationsPage
+      connections={integrations}
+      onRefresh={loadIntegrations}
+      error={integrationError}
+      onOpenCamera={() => setSelectedIntegration('Camera')}
+    />
+  )
   } else if (activePage === 'Notifications') {
     content = <NotificationsPage notifications={notifications} loading={notificationsLoading} error={notificationError} onRead={markNotificationRead} onReadAll={markAllNotificationsRead} onDelete={deleteNotification} />
   } else {
