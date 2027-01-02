@@ -89,7 +89,8 @@ class SupervisorAgent:
         )
 
         self.supervisor_llm = self.llm.with_structured_output(
-            SupervisorDecision
+            SupervisorDecision,
+            method="json_schema"
         )
 
 
